@@ -30,7 +30,7 @@ export const rate = (
 	presentValue: number,
 	futureValue: number = 0,
 	dueDateType: number = 0,
-	guess: number = 0.1
+	guess: number = 0.1,
 ): number => {
 	if (nPeriods < 1) {
 		// Periods must be a number greater or equal than 1.
@@ -52,7 +52,7 @@ export const rate = (
 		payment: Decimal,
 		presentValue: Decimal,
 		futureValue: Decimal,
-		dueDateType: number
+		dueDateType: number,
 	) => {
 		if (rate.eq(0)) {
 			return presentValue.add(payment.mul(nPeriods)).add(futureValue)
@@ -64,12 +64,7 @@ export const rate = (
 
 			return presentValue
 				.mul(tempVar)
-				.add(
-					payment
-						.mul(tempVar2)
-						.mul(tempVar.minus(1))
-						.div(rate)
-				)
+				.add(payment.mul(tempVar2).mul(tempVar.minus(1)).div(rate))
 				.add(futureValue)
 		}
 	}
@@ -84,7 +79,7 @@ export const rate = (
 		paymentD,
 		presentValueD,
 		futureValueD,
-		dueDateType
+		dueDateType,
 	)
 	let rate1D = y0.greaterThan(0) ? rateD.div(2) : rateD.mul(2)
 	let y1 = evalRate(
@@ -93,7 +88,7 @@ export const rate = (
 		paymentD,
 		presentValueD,
 		futureValueD,
-		dueDateType
+		dueDateType,
 	)
 
 	let i = 0
@@ -106,11 +101,11 @@ export const rate = (
 				paymentD,
 				presentValueD,
 				futureValueD,
-				dueDateType
+				dueDateType,
 			)
 		}
 		rateD = rate1D.minus(
-			new Decimal(rate1D.minus(rateD).mul(y1)).div(y1.minus(y0))
+			new Decimal(rate1D.minus(rateD).mul(y1)).div(y1.minus(y0)),
 		)
 		y0 = evalRate(
 			rateD,
@@ -118,7 +113,7 @@ export const rate = (
 			paymentD,
 			presentValueD,
 			futureValueD,
-			dueDateType
+			dueDateType,
 		)
 
 		if (y0.abs().lessThan(epsMax)) {
@@ -128,7 +123,7 @@ export const rate = (
 			y1 = [y0, (y0 = y1.toDecimalPlaces(18))][0].toDecimalPlaces(18)
 			//rate1D = rateD and rateD = rate1D
 			rate1D = [rateD, (rateD = rate1D.toDecimalPlaces(18))][0].toDecimalPlaces(
-				18
+				18,
 			)
 		}
 		i++

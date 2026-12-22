@@ -13,13 +13,13 @@ import { round } from './round'
 export const dayCountByDateTime = (
 	from: Date,
 	to: Date,
-	abs: boolean = false
+	abs: boolean = false,
 ): number => {
 	const difference = round(
 		new Decimal(to.getTime())
 			.minus(from.getTime())
 			.div(1000 * 60 * 60 * 24)
-			.toNumber()
+			.toNumber(),
 	)
 	return abs ? Math.abs(difference) : difference
 }

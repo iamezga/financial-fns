@@ -21,7 +21,7 @@ export const nper = (
 	payment: number,
 	presentValue: number,
 	futureValue: number = 0,
-	dueDateType: number = 0
+	dueDateType: number = 0,
 ) => {
 	if (payment === 0) {
 		// Payment cannot be 0
@@ -34,11 +34,7 @@ export const nper = (
 	const rateD = new Decimal(rate)
 
 	if (rate === 0) {
-		return presentValueD
-			.add(futureValueD)
-			.mul(-1)
-			.div(paymentD)
-			.toNumber()
+		return presentValueD.add(futureValueD).mul(-1).div(paymentD).toNumber()
 	}
 
 	const rateToAdd = dueDateType

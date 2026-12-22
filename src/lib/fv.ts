@@ -21,7 +21,7 @@ export const fv = (
 	totalPeriods: number,
 	payment: number,
 	presentValue: number = 0,
-	dueDateType: number = 0
+	dueDateType: number = 0,
 ) => {
 	if (rate === 0) return -(presentValue + payment * totalPeriods)
 	const rateDecimal = new Decimal(rate)
@@ -33,7 +33,7 @@ export const fv = (
 				new Decimal(payment)
 					.mul(rateDecimal.add(1))
 					.mul(term.minus(1))
-					.div(rateDecimal)
+					.div(rateDecimal),
 			)
 			.toNumber()
 	}

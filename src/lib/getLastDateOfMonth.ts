@@ -9,7 +9,7 @@ import { LastDateOfMonth } from '../types'
  */
 export const getLastDateOfMonth = (
 	month: number,
-	year: number
+	year: number,
 ): LastDateOfMonth => {
 	const date = new Date(year, month + 1, 0)
 	return <LastDateOfMonth>date.getDate()

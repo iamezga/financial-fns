@@ -23,7 +23,7 @@ import { xnpv } from './xnpv'
 export const xirr = (
 	cashFlow: CashFlow,
 	dates: Date[],
-	guess: number = 0.1
+	guess: number = 0.1,
 ) => {
 	// check at least 2 values
 	if (cashFlow.length < 2) {
@@ -54,13 +54,13 @@ export const xirr = (
 	/**
 	 * Max iteration to get irr result
 	 */
-	let maxIteration = 100
+	const maxIteration = 100
 	let attempts = 0
 	let espRate: Decimal
 	const firstIrrDerivation = (
 		cashFlow: CashFlow,
 		dates: Date[],
-		rate: number
+		rate: number,
 	): number => {
 		let result = new Decimal(0)
 		const rateDecimal = new Decimal(rate).add(1)
@@ -75,7 +75,7 @@ export const xirr = (
 		NPV = new Decimal(xnpv(cashFlow, dates, rate.toNumber()))
 
 		const resultDeriv = new Decimal(
-			firstIrrDerivation(cashFlow, dates, rate.toNumber())
+			firstIrrDerivation(cashFlow, dates, rate.toNumber()),
 		)
 
 		if (

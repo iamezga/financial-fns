@@ -1,24 +1,19 @@
 {
 	"compilerOptions": {
-		"target": "ESNext",
+		"target": "ES2022",
 		"module": "ESNext",
-		"lib": ["ESNext"],
+		"lib": ["ES2022"],
 		"declaration": true,
 		"sourceMap": true,
 		"outDir": "dist",
 		"rootDir": "src",
 		"removeComments": false,
-		"importHelpers": true,
 		"strict": true,
-		"esModuleInterop": true,
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
-		"moduleResolution": "Node"
+		"moduleResolution": "Bundler",
+		"exactOptionalPropertyTypes": true
 	},
-	"include": [
-		"src"
-	],
-	"exclude": [
-		"src/**/*.test.ts"
-	]
+	"include": ["src"],
+	"exclude": ["src/**/*.test.ts"]
 }

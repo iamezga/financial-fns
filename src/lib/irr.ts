@@ -57,7 +57,7 @@ export const irr = (cashFlow: CashFlow, guess: number = 0.1): number => {
 	/**
 	 * Max iteration to get irr result
 	 */
-	let maxIteration = 100
+	const maxIteration = 100
 	let attempts = 0
 	let espRate: Decimal
 	const firstIrrDerivation = (cashFlow: CashFlow, rate: number): number => {
@@ -75,7 +75,7 @@ export const irr = (cashFlow: CashFlow, guess: number = 0.1): number => {
 		NPV = new Decimal(npv(cashFlow, rate.toNumber()))
 
 		const resultDeriv = new Decimal(
-			firstIrrDerivation(cashFlow, rate.toNumber())
+			firstIrrDerivation(cashFlow, rate.toNumber()),
 		)
 
 		if (

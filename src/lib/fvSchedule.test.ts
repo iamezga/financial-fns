@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { fvSchedule } from './fvSchedule'
 
 describe('FVSCHEDULE', () => {

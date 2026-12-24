@@ -51,6 +51,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Bundle size
+        run: npm run bundle:check
+
+      - name: Benchmarks
+        run: npm run benchmark
+
       - name: Dependency audit
         run: npm audit --audit-level=low
 

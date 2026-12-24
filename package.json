@@ -38,7 +38,7 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/ezemgaray/financial-fns.git"
+		"url": "git+https://github.com/iamezga/financial-fns.git"
 	},
 	"keywords": [
 		"Finance",
@@ -63,13 +63,13 @@
 	"author": {
 		"name": "Ezequiel Garay",
 		"email": "ezemgaray@gmail.com",
-		"url": "https://github.com/ezemgaray"
+		"url": "https://github.com/iamezga"
 	},
 	"license": "ISC",
 	"bugs": {
-		"url": "https://github.com/ezemgaray/financial-fns/issues"
+		"url": "https://github.com/iamezga/financial-fns/issues"
 	},
-	"homepage": "https://github.com/ezemgaray/financial-fns#readme",
+	"homepage": "https://github.com/iamezga/financial-fns#readme",
 	"devDependencies": {
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",

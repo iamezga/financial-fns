@@ -38,9 +38,8 @@ export const fv = (
 			)
 			.toNumber()
 	}
-	return -new Decimal(presentValue)
+	return -presentValueDecimal
 		.mul(term)
-		.add(new Decimal(payment).mul(term.minus(1)))
-		.div(rate)
+		.add(new Decimal(payment).mul(term.minus(1)).div(rateDecimal))
 		.toNumber()
 }

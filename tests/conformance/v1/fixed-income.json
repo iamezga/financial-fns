@@ -1,0 +1,18 @@
+{
+	"source": "Internal conformance vectors for deterministic duration and convexity",
+	"conventions": {
+		"cashFlows": "payments at periods 1 through n",
+		"yieldRate": "periodic decimal rate",
+		"frequency": "payments per year"
+	},
+	"vectors": [
+		{
+			"cashFlows": [5, 5, 5, 5, 105],
+			"yieldRate": 0.05,
+			"frequency": 1,
+			"macaulayDuration": 4.5459505,
+			"modifiedDuration": 4.3294767,
+			"convexity": 23.9359875
+		}
+	]
+}

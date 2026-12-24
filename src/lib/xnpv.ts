@@ -29,6 +29,26 @@ import { dayCountByDate } from './dayCountByDate'
  * ```
  */
 export const xnpv = (cashFlow: CashFlow, dates: Date[], rate: number = 0) => {
+	if (
+		cashFlow.length === 0 ||
+		cashFlow.length !== dates.length ||
+		!Number.isFinite(rate) ||
+		rate <= -1 ||
+		cashFlow.some(value => !Number.isFinite(value)) ||
+		dates.some(
+			date => !(date instanceof Date) || !Number.isFinite(date.getTime()),
+		)
+	) {
+		return NaN
+	}
+	for (let index = 1; index < dates.length; index += 1) {
+		if (dates[index].getTime() < dates[index - 1].getTime()) {
+			return NaN
+		}
+		if (dates[index].getTime() === dates[index - 1].getTime()) {
+			return NaN
+		}
+	}
 	let result = new Decimal(cashFlow[0])
 
 	const rateDecimal = new Decimal(rate).add(1)

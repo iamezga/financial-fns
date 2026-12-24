@@ -1,15 +1,18 @@
 export type DecimalLike = string | number | bigint | Decimal
 
 type DecimalState =
-	| { readonly kind: 'finite'; readonly coefficient: bigint; readonly scale: number }
+	| {
+			readonly kind: 'finite'
+			readonly coefficient: bigint
+			readonly scale: number
+	  }
 	| { readonly kind: 'zero'; readonly coefficient: 0n; readonly scale: 0 }
 	| { readonly kind: 'nan' }
 	| { readonly kind: 'infinite'; readonly negative: boolean }
 
 const PRECISION = 40
 
-const pow10 = (exponent: number): bigint =>
-	10n ** BigInt(exponent)
+const pow10 = (exponent: number): bigint => 10n ** BigInt(exponent)
 
 const normalizeFinite = (
 	coefficient: bigint,
@@ -49,9 +52,8 @@ const parseDecimal = (value: DecimalLike): DecimalState => {
 		return { kind: 'infinite', negative: true }
 	}
 
-	const match = /^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(
-		text,
-	)
+	const match =
+		/^([+-]?)(?:(\d+)(?:\.(\d*))?|\.(\d+))(?:[eE]([+-]?\d+))?$/.exec(text)
 	if (!match) {
 		return { kind: 'nan' }
 	}
@@ -86,10 +88,9 @@ const align = (
 }
 
 const roundQuotient = (numerator: bigint, denominator: bigint): bigint => {
-	const negative = (numerator < 0n) !== (denominator < 0n)
+	const negative = numerator < 0n !== denominator < 0n
 	const absoluteNumerator = numerator < 0n ? -numerator : numerator
-	const absoluteDenominator =
-		denominator < 0n ? -denominator : denominator
+	const absoluteDenominator = denominator < 0n ? -denominator : denominator
 	const quotient = absoluteNumerator / absoluteDenominator
 	const remainder = absoluteNumerator % absoluteDenominator
 	let rounded = quotient
@@ -113,19 +114,24 @@ export class Decimal {
 
 	add(other: DecimalLike): Decimal {
 		if (this.state.kind !== 'finite' && this.state.kind !== 'zero') {
-			return new Decimal(this.state.kind === 'infinite'
-				? this.state.negative ? '-Infinity' : 'Infinity'
-				: 'NaN')
+			return new Decimal(
+				this.state.kind === 'infinite'
+					? this.state.negative
+						? '-Infinity'
+						: 'Infinity'
+					: 'NaN',
+			)
 		}
 		const otherDecimal = new Decimal(other)
-		if (otherDecimal.state.kind !== 'finite' && otherDecimal.state.kind !== 'zero') {
+		if (
+			otherDecimal.state.kind !== 'finite' &&
+			otherDecimal.state.kind !== 'zero'
+		) {
 			return otherDecimal
 		}
 
 		const left =
-			this.state.kind === 'zero'
-				? { coefficient: 0n, scale: 0 }
-				: this.state
+			this.state.kind === 'zero' ? { coefficient: 0n, scale: 0 } : this.state
 		const right =
 			otherDecimal.state.kind === 'zero'
 				? { coefficient: 0n, scale: 0 }
@@ -157,8 +163,7 @@ export class Decimal {
 			if (this.isZero() || new Decimal(other).isZero()) {
 				return new Decimal('NaN')
 			}
-			const negative =
-				this.isNegative() !== new Decimal(other).isNegative()
+			const negative = this.isNegative() !== new Decimal(other).isNegative()
 			return new Decimal(negative ? '-Infinity' : 'Infinity')
 		}
 
@@ -250,9 +255,7 @@ export class Decimal {
 			return result
 		}
 
-		return this.naturalLogarithm()
-			.mul(exponentDecimal)
-			.exp()
+		return this.naturalLogarithm().mul(exponentDecimal).exp()
 	}
 
 	abs(): Decimal {
@@ -301,7 +304,12 @@ export class Decimal {
 			const next = term.div(divisor)
 			const previous = sum
 			sum = sum.add(next)
-			if (sum.minus(previous).abs().lessThan(`1e-${PRECISION - 2}`)) {
+			if (
+				sum
+					.minus(previous)
+					.abs()
+					.lessThan(`1e-${PRECISION - 2}`)
+			) {
 				break
 			}
 		}
@@ -319,7 +327,12 @@ export class Decimal {
 			term = term.mul(ySquared)
 			const previous = sum
 			sum = sum.add(term.div(divisor))
-			if (sum.minus(previous).abs().lessThan(`1e-${PRECISION - 2}`)) {
+			if (
+				sum
+					.minus(previous)
+					.abs()
+					.lessThan(`1e-${PRECISION - 2}`)
+			) {
 				break
 			}
 		}
@@ -345,7 +358,12 @@ export class Decimal {
 			term = term.mul(remainder).div(index)
 			const previous = sum
 			sum = sum.add(term)
-			if (sum.minus(previous).abs().lessThan(`1e-${PRECISION - 2}`)) {
+			if (
+				sum
+					.minus(previous)
+					.abs()
+					.lessThan(`1e-${PRECISION - 2}`)
+			) {
 				break
 			}
 		}
@@ -384,7 +402,9 @@ export class Decimal {
 			return Number.NaN
 		}
 		if (this.state.kind === 'infinite') {
-			return this.state.negative ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY
+			return this.state.negative
+				? Number.NEGATIVE_INFINITY
+				: Number.POSITIVE_INFINITY
 		}
 		if (this.state.kind === 'zero') {
 			return 0

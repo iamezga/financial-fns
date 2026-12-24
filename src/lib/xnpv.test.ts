@@ -3,6 +3,19 @@ import { xirr } from './xirr'
 import { xnpv } from './xnpv'
 
 describe('xnpv', () => {
+	it('returns NaN for invalid domain values', () => {
+		expect(xnpv([], [])).toBeNaN()
+		expect(xnpv([-1, 2], [new Date('2024-01-01')])).toBeNaN()
+		expect(
+			xnpv([-1, 2], [new Date('2024-02-01'), new Date('2024-01-01')]),
+		).toBeNaN()
+		expect(
+			xnpv([-1, 2], [new Date('2024-01-01'), new Date('2024-01-01')]),
+		).toBeNaN()
+		expect(
+			xnpv([-1, Infinity], [new Date('2024-01-01'), new Date('2024-02-01')]),
+		).toBeNaN()
+	})
 	it('Must be close to 5.53790067583623 (excel)', () => {
 		expect(
 			xnpv(

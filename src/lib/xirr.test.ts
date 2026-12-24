@@ -1,7 +1,44 @@
 import { describe, expect, it } from 'vitest'
-import { xirr } from './xirr'
+import { xirr, xirrStrict } from './xirr'
+import { FinancialError } from '../core/errors'
 
 describe('XIRR', () => {
+	it('exposes a strict solver result', () => {
+		const result = xirrStrict(
+			[-112, 44.05, 41.81, 39.57],
+			[
+				new Date('2022-12-11'),
+				new Date('2022-12-26'),
+				new Date('2023-01-10'),
+				new Date('2023-01-25'),
+			],
+		)
+		expect(result.converged).toBe(true)
+		expect(result.status).toBe('converged')
+	})
+	it('throws structured errors for invalid dates and mismatches', () => {
+		expect(() => xirrStrict([-1], [new Date('2024-01-01')])).toThrowError(
+			FinancialError,
+		)
+		expect(() =>
+			xirrStrict([-1, 2], [new Date('2024-01-01'), new Date('2024-02-01')], -1),
+		).toThrowError(FinancialError)
+		expect(() =>
+			xirrStrict([-1, -2], [new Date('2024-01-01'), new Date('2024-02-01')]),
+		).toThrowError(FinancialError)
+		expect(() => xirrStrict([-1, 2], [new Date('2024-01-01')])).toThrowError(
+			FinancialError,
+		)
+		expect(() =>
+			xirrStrict([-1, 2], [new Date('2024-02-01'), new Date('2024-01-01')]),
+		).toThrowError(FinancialError)
+		expect(() =>
+			xirrStrict([-1, 2], [new Date('2024-01-01'), new Date('2024-01-01')]),
+		).toThrowError(FinancialError)
+		expect(() =>
+			xirrStrict([-1, 2], [new Date('invalid'), new Date('2024-01-02')]),
+		).toThrowError(FinancialError)
+	})
 	it('Should be NaN "There must be at least two values (1 negative and 1 positive number)."', () => {
 		expect(xirr([-112], <any>[])).toBe(NaN)
 	})

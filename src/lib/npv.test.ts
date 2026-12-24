@@ -3,6 +3,12 @@ import { irr } from './irr'
 import { npv } from './npv'
 
 describe('npv', () => {
+	it('returns NaN for invalid domain values', () => {
+		expect(npv([], 0.1)).toBeNaN()
+		expect(npv([-1, Infinity], 0.1)).toBeNaN()
+		expect(npv([-1, 2], -1)).toBeNaN()
+		expect(npv([-1, 2], Infinity)).toBeNaN()
+	})
 	it('Must be close to -7.67 (excel)', () => {
 		expect(npv([-112, 44.05, 41.81, 39.57], 0.1)).toBeCloseTo(-7.67)
 	})

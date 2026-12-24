@@ -22,3 +22,5 @@ export type LastDateOfMonth = 28 | 29 | 30 | 31
 export type DynamicType<T> = {
 	[P in string]: T
 }
+
+export type DueDate = 'beginning' | 'end'

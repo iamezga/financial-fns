@@ -12,9 +12,19 @@ export const dayCountByDate = (
 	to: Date,
 	abs: boolean = false,
 ): number => {
+	if (
+		!(from instanceof Date) ||
+		!(to instanceof Date) ||
+		!Number.isFinite(from.getTime()) ||
+		!Number.isFinite(to.getTime())
+	) {
+		return NaN
+	}
+	const normalizedFrom = new Date(from.getTime())
+	const normalizedTo = new Date(to.getTime())
 	const difference = round(
-		new Decimal(to.setUTCHours(0, 0, 0, 0))
-			.minus(new Decimal(from.setUTCHours(0, 0, 0, 0)))
+		new Decimal(normalizedTo.setUTCHours(0, 0, 0, 0))
+			.minus(new Decimal(normalizedFrom.setUTCHours(0, 0, 0, 0)))
 			.div(1000 * 60 * 60 * 24)
 			.toNumber(),
 		0,

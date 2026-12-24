@@ -27,6 +27,14 @@ import { CashFlow } from '../types'
  * ```
  */
 export const npv = (cashFlow: CashFlow, rate: number = 0) => {
+	if (
+		cashFlow.length === 0 ||
+		!Number.isFinite(rate) ||
+		rate <= -1 ||
+		cashFlow.some(value => !Number.isFinite(value))
+	) {
+		return NaN
+	}
 	let result = new Decimal(cashFlow[0])
 
 	const rateDecimal = new Decimal(rate).add(1)

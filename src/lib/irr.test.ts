@@ -1,7 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import { irr } from './irr'
+import { irr, irrStrict } from './irr'
+import { FinancialError } from '../core/errors'
 
 describe('IRR', () => {
+	it('exposes a strict solver result', () => {
+		const result = irrStrict([-112, 44.05, 41.81, 39.57])
+		expect(result.converged).toBe(true)
+		expect(result.root).not.toBeNull()
+		expect(result.status).toBe('converged')
+	})
+	it('throws structured errors for invalid strict inputs', () => {
+		expect(() => irrStrict([])).toThrowError(FinancialError)
+		expect(() => irrStrict([-1])).toThrowError(FinancialError)
+		expect(() => irrStrict([-1, -2])).toThrowError(FinancialError)
+		expect(() => irrStrict([-1, 2], -1)).toThrowError(FinancialError)
+	})
 	it('Should be NaN - "There must be at least two values (1 negative and 1 positive number)."', () => {
 		expect(irr([-112])).toBe(NaN)
 	})
@@ -11,8 +24,8 @@ describe('IRR', () => {
 	it('Should be NaN - "At least one transaction must be a positive number."', () => {
 		expect(irr([-112, -44.05, -41.81, -39.57])).toBe(NaN)
 	})
-	it('Must be NaN', () => {
-		expect(irr([-1120, 44.05, 41.81, 39.57])).toEqual(NaN)
+	it('Finds a root for a larger initial investment', () => {
+		expect(irr([-1120, 44.05, 41.81, 39.57])).toBeCloseTo(-0.6191192, 5)
 	})
 	it('Must be NaN', () => {
 		expect(irr([-112, 44.05, 41.81, -39000.57])).toEqual(NaN)

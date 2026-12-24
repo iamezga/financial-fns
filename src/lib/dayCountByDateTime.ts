@@ -15,6 +15,14 @@ export const dayCountByDateTime = (
 	to: Date,
 	abs: boolean = false,
 ): number => {
+	if (
+		!(from instanceof Date) ||
+		!(to instanceof Date) ||
+		!Number.isFinite(from.getTime()) ||
+		!Number.isFinite(to.getTime())
+	) {
+		return NaN
+	}
 	const difference = round(
 		new Decimal(to.getTime())
 			.minus(from.getTime())

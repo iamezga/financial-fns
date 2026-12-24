@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { dayCountByDateTime } from './dayCountByDateTime'
 
 describe('daysCountByDateTime', () => {
+	it('returns NaN for invalid dates', () => {
+		expect(
+			dayCountByDateTime(new Date('invalid'), new Date('2022-12-09')),
+		).toBeNaN()
+	})
 	it('Should be less than 1 (0.71)', () => {
 		expect(
 			dayCountByDateTime(

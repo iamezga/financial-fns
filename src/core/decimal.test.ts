@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { Decimal } from './decimal'
 
 describe('Decimal', () => {
+	it('handles non-finite operands', () => {
+		expect(new Decimal('-Infinity').add(1).toString()).toBe('-Infinity')
+		expect(new Decimal('+Infinity').add(1).toString()).toBe('Infinity')
+		expect(new Decimal(1).add('Infinity').toString()).toBe('Infinity')
+		expect(new Decimal(1).add('-Infinity').toString()).toBe('-Infinity')
+		expect(new Decimal(1).mul('NaN').isNaN()).toBe(true)
+		expect(new Decimal('NaN').add(1).isNaN()).toBe(true)
+	})
 	it('parses decimal-like values exactly', () => {
 		expect(new Decimal('1.2300').toString()).toBe('1.23')
 		expect(new Decimal('-12.5').toString()).toBe('-12.5')
@@ -24,8 +32,12 @@ describe('Decimal', () => {
 		expect(new Decimal('1.5').minus('0.25').toString()).toBe('1.25')
 		expect(new Decimal('1.2').mul('3.4').toString()).toBe('4.08')
 		expect(new Decimal('1').div('8').toString()).toBe('0.125')
-		expect(new Decimal('1').div('3').toDecimalPlaces(6).toString()).toBe('0.333333')
-		expect(new Decimal('-1').div('3').toDecimalPlaces(6).toString()).toBe('-0.333333')
+		expect(new Decimal('1').div('3').toDecimalPlaces(6).toString()).toBe(
+			'0.333333',
+		)
+		expect(new Decimal('-1').div('3').toDecimalPlaces(6).toString()).toBe(
+			'-0.333333',
+		)
 		expect(new Decimal(0).div(2).toString()).toBe('0')
 		expect(new Decimal('1').div(0).isNaN()).toBe(true)
 		expect(new Decimal('Infinity').add(1).toString()).toBe('Infinity')
@@ -39,11 +51,21 @@ describe('Decimal', () => {
 	})
 
 	it('supports integer and fractional powers', () => {
-		expect(new Decimal('1.5').pow(3).toDecimalPlaces(6).toString()).toBe('3.375')
+		expect(new Decimal('1.5').pow(3).toDecimalPlaces(6).toString()).toBe(
+			'3.375',
+		)
 		expect(new Decimal('2').pow(-3).toDecimalPlaces(6).toString()).toBe('0.125')
-		expect(new Decimal('2').pow('0.5').toDecimalPlaces(6).toString()).toBe('1.414214')
+		expect(new Decimal('2').pow('0.5').toDecimalPlaces(6).toString()).toBe(
+			'1.414214',
+		)
 		expect(
-			new Decimal('0.1').div(12).add(1).pow(12).minus(1).toDecimalPlaces(12).toString(),
+			new Decimal('0.1')
+				.div(12)
+				.add(1)
+				.pow(12)
+				.minus(1)
+				.toDecimalPlaces(12)
+				.toString(),
 		).toBe('0.104713067441')
 		expect(new Decimal(0).pow(0).toString()).toBe('1')
 		expect(new Decimal(0).pow(2).toString()).toBe('0')
@@ -55,14 +77,26 @@ describe('Decimal', () => {
 	})
 
 	it('supports logarithms and exponentials', () => {
-		expect(new Decimal('10').naturalLogarithm().toDecimalPlaces(6).toString()).toBe('2.302585')
-		expect(new Decimal('0.5').naturalLogarithm().toDecimalPlaces(6).toString()).toBe('-0.693147')
-		expect(new Decimal('0.1').naturalLogarithm().toDecimalPlaces(6).toString()).toBe('-2.302585')
-		expect(new Decimal('1').exp().toDecimalPlaces(6).toString()).toBe('2.718282')
-		expect(new Decimal('-1').exp().toDecimalPlaces(6).toString()).toBe('0.367879')
+		expect(
+			new Decimal('10').naturalLogarithm().toDecimalPlaces(6).toString(),
+		).toBe('2.302585')
+		expect(
+			new Decimal('0.5').naturalLogarithm().toDecimalPlaces(6).toString(),
+		).toBe('-0.693147')
+		expect(
+			new Decimal('0.1').naturalLogarithm().toDecimalPlaces(6).toString(),
+		).toBe('-2.302585')
+		expect(new Decimal('1').exp().toDecimalPlaces(6).toString()).toBe(
+			'2.718282',
+		)
+		expect(new Decimal('-1').exp().toDecimalPlaces(6).toString()).toBe(
+			'0.367879',
+		)
 		expect(new Decimal(0).naturalLogarithm().isNaN()).toBe(true)
 		expect(new Decimal(-1).naturalLogarithm().isNaN()).toBe(true)
-		expect(new Decimal('Infinity').naturalLogarithm().toString()).toBe('Infinity')
+		expect(new Decimal('Infinity').naturalLogarithm().toString()).toBe(
+			'Infinity',
+		)
 		expect(new Decimal('NaN').exp().isNaN()).toBe(true)
 	})
 

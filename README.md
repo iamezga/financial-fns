@@ -427,7 +427,7 @@ getDaysByFrequency(frequency)
 const monthlyDays = getDaysByFrequency(1)
 console.log(monthlyDays) // 30
 const biWeekly = getDaysByFrequency(14)
-console.log(biWeekly) // 15
+console.log(biWeekly) // 14
 ```
 
 ## Last date of month
@@ -466,3 +466,28 @@ console.log(result) // 135.15
 const result2 = round(135.15366007, 4)
 console.log(result2) // 135.1537
 ```
+
+## Migration to 1.0
+
+Version 1.0.0 is the API compatibility baseline. Existing flat imports from
+`financial-fns` remain supported.
+
+- Public return values remain `number` in the legacy API. Invalid legacy inputs
+  return `NaN` instead of throwing.
+- IRR, XIRR and RATE provide strict variants (`irrStrict`, `xirrStrict`,
+  `rateStrict`) that return structured `SolverResult` values.
+- `FinancialError` is exported for strict-domain errors.
+- `dueDateType` is `0` for end-of-period payments and `1` for beginning-of-period
+  payments.
+- Cash flows and dates are not mutated by the library.
+- Supported runtimes are Node.js 20 or newer.
+- ESM imports and CommonJS `require` are both published. Use package
+  subpaths only after they are explicitly documented; the root export is the
+  frozen compatibility surface.
+
+## Stability and semver
+
+The root export is the public API for 1.0.0. Patch releases fix bugs and
+documentation without breaking signatures or return types. Minor releases may
+add exports; changes to existing exports follow the documented deprecation
+policy. The package is maintained with zero runtime dependencies.

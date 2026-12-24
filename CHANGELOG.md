@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 1.0.0
+
+### Release
+
+- Establishes the 1.0.0 API compatibility baseline.
+- Publishes the decimal core, validated solvers, strict result APIs and
+  financial function catalog without runtime dependencies.
+- Documents supported Node.js runtimes, legacy error behavior, semver policy
+  and migration guidance.
+
+### Bug fixes
+
+- Corrects end-of-period future-value calculations when both present value and
+  periodic payment are provided.
+
 ### [0.0.8](https://github.com/ezemgaray/financial-fns/compare/v0.0.7...v0.0.8) (2024-10-19)
 
 ### Chore

@@ -1,6 +1,6 @@
 {
 	"name": "financial-fns",
-	"version": "0.0.8",
+	"version": "1.0.0",
 	"type": "module",
 	"description": "Library with financial functions, useful calculations and constants",
 	"main": "dist/index.cjs",
@@ -32,6 +32,8 @@
 		"format": "prettier --check .",
 		"format:fix": "prettier --write .",
 		"build": "tsup",
+		"benchmark": "npm run build && node scripts/benchmark.mjs",
+		"bundle:check": "node scripts/check-bundle-size.mjs",
 		"prepublishOnly": "npm run build"
 	},
 	"repository": {

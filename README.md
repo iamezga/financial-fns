@@ -42,8 +42,8 @@ const result = xirr(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
-	]
+		new Date('2009-04-01'),
+	],
 )
 
 console.log('RESULT', result) // RESULT 0.3733625335188315
@@ -92,8 +92,8 @@ const result = xirr(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
-	]
+		new Date('2009-04-01'),
+	],
 )
 console.log(result) // 0.3733625335188315
 ```
@@ -137,21 +137,10 @@ npv(cashFlow, rate)
 ```ts
 const result = npv(
 	[
-		-1333.11,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46
+		-1333.11, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46,
+		178.46, 178.46, 178.46, 178.46,
 	],
-	0.05
+	0.05,
 )
 console.log(result) // 248.62588704065456
 ```
@@ -180,9 +169,9 @@ const result = xnpv(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
+		new Date('2009-04-01'),
 	],
-	0.1
+	0.1,
 )
 console.log(result) // 1994.5100406532633
 ```
@@ -203,7 +192,7 @@ rate(
 	presentValue,
 	(futureValue = 0),
 	(dueDateType = 0),
-	(guess = 0.1)
+	(guess = 0.1),
 )
 ```
 
@@ -229,7 +218,7 @@ ipmt(
 	totalPeriods,
 	presentValue,
 	(futureValue = 0),
-	(dueDateType = 0)
+	(dueDateType = 0),
 )
 ppmt(
 	rate,
@@ -237,7 +226,7 @@ ppmt(
 	totalPeriods,
 	presentValue,
 	(futureValue = 0),
-	(dueDateType = 0)
+	(dueDateType = 0),
 )
 mirr(cashFlows, financeRate, reinvestRate)
 amortizationSchedule(
@@ -245,7 +234,7 @@ amortizationSchedule(
 	totalPeriods,
 	presentValue,
 	(futureValue = 0),
-	(dueDateType = 0)
+	(dueDateType = 0),
 )
 ```
 
@@ -266,7 +255,7 @@ vdb(
 	startPeriod,
 	endPeriod,
 	(factor = 2),
-	(noSwitch = false)
+	(noSwitch = false),
 )
 ```
 
@@ -378,7 +367,7 @@ console.log(dayCount) // -112
 const dayCountAbs = dayCountByDate(
 	new Date('2022-06-10'),
 	new Date('2022-02-18'),
-	true
+	true,
 )
 console.log(dayCountAbs) // 112
 ```
@@ -396,20 +385,20 @@ dayCountByDateTime(dateFrom, dateTo, (abs = false))
 ```ts
 const dayCount = dayCountByDateTime(
 	new Date('2022-03-04 22:00:00'),
-	new Date('2022-02-27 22:00:00')
+	new Date('2022-02-27 22:00:00'),
 )
 console.log(dayCount) // -5
 
 const dayCountAbs = dayCountByDateTime(
 	new Date('2022-03-04 22:00:00'),
 	new Date('2022-02-27 22:00:00'),
-	true
+	true,
 )
 console.log(dayCountAbs) // 5
 const dayCountAbs2 = dayCountByDateTime(
 	new Date('2022-03-04 23:00:00'),
 	new Date('2022-02-27 22:00:00'),
-	true
+	true,
 )
 console.log(dayCountAbs2) // 5.04
 ```

@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
 
 /**
  * ### RATE - Annual Rate
@@ -59,7 +59,7 @@ export const rate = (
 		} else {
 			const tempVar3 = rate.add(1)
 
-			const tempVar = new Decimal(Math.pow(tempVar3.toNumber(), nPeriods))
+			const tempVar = tempVar3.pow(nPeriods)
 			const tempVar2 = dueDateType ? rate.add(1) : new Decimal(1)
 
 			return presentValue

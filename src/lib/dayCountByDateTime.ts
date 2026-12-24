@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
 import { round } from './round'
 /**
  * Count the days between two dates (and time).

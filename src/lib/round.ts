@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
 
 /**
  * Round a number (default places = 2)

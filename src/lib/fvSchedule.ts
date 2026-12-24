@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
 
 /**
  * ### Future value (applying a series of compound interest rates)

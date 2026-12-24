@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { fv } from './fv'
 
 describe('FV', () => {
@@ -9,5 +10,8 @@ describe('FV', () => {
 	})
 	it('Must be close to 12000 (excel)', () => {
 		expect(fv(0, 12, -1000)).toBeCloseTo(12000)
+	})
+	it('combines the end-of-period payment and present value independently', () => {
+		expect(fv(0.05, 10, -100, 1000, 0)).toBeCloseTo(-371.105373222558)
 	})
 })

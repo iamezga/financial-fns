@@ -1,7 +1,21 @@
+import { describe, expect, it } from 'vitest'
 import { xirr } from './xirr'
 import { xnpv } from './xnpv'
 
 describe('xnpv', () => {
+	it('returns NaN for invalid domain values', () => {
+		expect(xnpv([], [])).toBeNaN()
+		expect(xnpv([-1, 2], [new Date('2024-01-01')])).toBeNaN()
+		expect(
+			xnpv([-1, 2], [new Date('2024-02-01'), new Date('2024-01-01')]),
+		).toBeNaN()
+		expect(
+			xnpv([-1, 2], [new Date('2024-01-01'), new Date('2024-01-01')]),
+		).toBeNaN()
+		expect(
+			xnpv([-1, Infinity], [new Date('2024-01-01'), new Date('2024-02-01')]),
+		).toBeNaN()
+	})
 	it('Must be close to 5.53790067583623 (excel)', () => {
 		expect(
 			xnpv(
@@ -12,8 +26,8 @@ describe('xnpv', () => {
 					new Date('2008-10-30'),
 					new Date('2009-02-15'),
 				],
-				0.1
-			)
+				0.1,
+			),
 		).toBeCloseTo(5.53790067583623)
 	})
 	it('Must be close to 3000 (excel)', () => {
@@ -26,8 +40,8 @@ describe('xnpv', () => {
 					new Date('2008-10-30'),
 					new Date('2009-02-15'),
 					new Date('2009-04-01'),
-				]
-			)
+				],
+			),
 		).toBeCloseTo(3000)
 	})
 	it('Must be close to 1994.5100406 (excel)', () => {
@@ -41,8 +55,8 @@ describe('xnpv', () => {
 					new Date('2009-02-15'),
 					new Date('2009-04-01'),
 				],
-				0.1
-			)
+				0.1,
+			),
 		).toBeCloseTo(1994.5100406)
 	})
 	it('Must be 0 if the rate is equal to the IRR', () => {
@@ -65,9 +79,9 @@ describe('xnpv', () => {
 						new Date('2008-10-30'),
 						new Date('2009-02-15'),
 						new Date('2009-04-01'),
-					]
-				)
-			)
+					],
+				),
+			),
 		).toBeCloseTo(0)
 	})
 })

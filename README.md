@@ -42,8 +42,8 @@ const result = xirr(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
-	]
+		new Date('2009-04-01'),
+	],
 )
 
 console.log('RESULT', result) // RESULT 0.3733625335188315
@@ -92,8 +92,8 @@ const result = xirr(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
-	]
+		new Date('2009-04-01'),
+	],
 )
 console.log(result) // 0.3733625335188315
 ```
@@ -137,21 +137,10 @@ npv(cashFlow, rate)
 ```ts
 const result = npv(
 	[
-		-1333.11,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46,
-		178.46
+		-1333.11, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46,
+		178.46, 178.46, 178.46, 178.46,
 	],
-	0.05
+	0.05,
 )
 console.log(result) // 248.62588704065456
 ```
@@ -180,9 +169,9 @@ const result = xnpv(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
+		new Date('2009-04-01'),
 	],
-	0.1
+	0.1,
 )
 console.log(result) // 1994.5100406532633
 ```
@@ -203,7 +192,7 @@ rate(
 	presentValue,
 	(futureValue = 0),
 	(dueDateType = 0),
-	(guess = 0.1)
+	(guess = 0.1),
 )
 ```
 
@@ -215,6 +204,74 @@ console.log(monthlyRate) // 0.0077014724882104105
 const annualRate = rate(4 * 12, -200, 8000) * 12
 console.log(annualRate) // 0.09241766985852493
 ```
+
+## Phase 4 functions
+
+### Time value of money
+
+```ts
+pv(rate, totalPeriods, payment, (futureValue = 0), (dueDateType = 0))
+pmt(rate, totalPeriods, presentValue, (futureValue = 0), (dueDateType = 0))
+ipmt(
+	rate,
+	period,
+	totalPeriods,
+	presentValue,
+	(futureValue = 0),
+	(dueDateType = 0),
+)
+ppmt(
+	rate,
+	period,
+	totalPeriods,
+	presentValue,
+	(futureValue = 0),
+	(dueDateType = 0),
+)
+mirr(cashFlows, financeRate, reinvestRate)
+amortizationSchedule(
+	rate,
+	totalPeriods,
+	presentValue,
+	(futureValue = 0),
+	(dueDateType = 0),
+)
+```
+
+These functions use the existing decimal core and return `NaN` for invalid legacy inputs.
+`dueDateType` is `0` for end-of-period and `1` for beginning-of-period.
+
+### Depreciation
+
+```ts
+sln(cost, salvage, life)
+syd(cost, salvage, life, period)
+db(cost, salvage, life, period, (month = 12))
+ddb(cost, salvage, life, period, (factor = 2))
+vdb(
+	cost,
+	salvage,
+	life,
+	startPeriod,
+	endPeriod,
+	(factor = 2),
+	(noSwitch = false),
+)
+```
+
+Period, life and range arguments are validated. Invalid inputs return `NaN` in the
+compatibility API.
+
+### Duration and convexity
+
+```ts
+macaulayDuration(cashFlows, yieldRate, (frequency = 1))
+modifiedDuration(cashFlows, yieldRate, (frequency = 1))
+convexity(cashFlows, yieldRate, (frequency = 1))
+```
+
+Cash flows are assumed to occur at periods `1` through `n`. Fixed-income reference
+vectors are maintained in `tests/conformance/v1/fixed-income.json`.
 
 ## NPER
 
@@ -310,7 +367,7 @@ console.log(dayCount) // -112
 const dayCountAbs = dayCountByDate(
 	new Date('2022-06-10'),
 	new Date('2022-02-18'),
-	true
+	true,
 )
 console.log(dayCountAbs) // 112
 ```
@@ -328,20 +385,20 @@ dayCountByDateTime(dateFrom, dateTo, (abs = false))
 ```ts
 const dayCount = dayCountByDateTime(
 	new Date('2022-03-04 22:00:00'),
-	new Date('2022-02-27 22:00:00')
+	new Date('2022-02-27 22:00:00'),
 )
 console.log(dayCount) // -5
 
 const dayCountAbs = dayCountByDateTime(
 	new Date('2022-03-04 22:00:00'),
 	new Date('2022-02-27 22:00:00'),
-	true
+	true,
 )
 console.log(dayCountAbs) // 5
 const dayCountAbs2 = dayCountByDateTime(
 	new Date('2022-03-04 23:00:00'),
 	new Date('2022-02-27 22:00:00'),
-	true
+	true,
 )
 console.log(dayCountAbs2) // 5.04
 ```
@@ -370,7 +427,7 @@ getDaysByFrequency(frequency)
 const monthlyDays = getDaysByFrequency(1)
 console.log(monthlyDays) // 30
 const biWeekly = getDaysByFrequency(14)
-console.log(biWeekly) // 15
+console.log(biWeekly) // 14
 ```
 
 ## Last date of month
@@ -409,3 +466,28 @@ console.log(result) // 135.15
 const result2 = round(135.15366007, 4)
 console.log(result2) // 135.1537
 ```
+
+## Migration to 1.0
+
+Version 1.0.0 is the API compatibility baseline. Existing flat imports from
+`financial-fns` remain supported.
+
+- Public return values remain `number` in the legacy API. Invalid legacy inputs
+  return `NaN` instead of throwing.
+- IRR, XIRR and RATE provide strict variants (`irrStrict`, `xirrStrict`,
+  `rateStrict`) that return structured `SolverResult` values.
+- `FinancialError` is exported for strict-domain errors.
+- `dueDateType` is `0` for end-of-period payments and `1` for beginning-of-period
+  payments.
+- Cash flows and dates are not mutated by the library.
+- Supported runtimes are Node.js 20 or newer.
+- ESM imports and CommonJS `require` are both published. Use package
+  subpaths only after they are explicitly documented; the root export is the
+  frozen compatibility surface.
+
+## Stability and semver
+
+The root export is the public API for 1.0.0. Patch releases fix bugs and
+documentation without breaking signatures or return types. Minor releases may
+add exports; changes to existing exports follow the documented deprecation
+policy. The package is maintained with zero runtime dependencies.

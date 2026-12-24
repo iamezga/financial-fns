@@ -1,100 +1,102 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
+import { FinancialError } from '../core/errors'
+import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
+import {
+	assertAscendingDates,
+	assertCashFlow,
+	assertFiniteNumber,
+} from '../core/validation'
 import { CashFlow } from '../types'
 import { NATURAL_YEAR_IN_DAYS } from './constants'
 import { dayCountByDate } from './dayCountByDate'
-import { xnpv } from './xnpv'
 
 /**
- * ### Internal Rate of Return (IRR) for a series of cash flows.
- *
- * **Excel**:
- * - =XIRR (English)
- * - =TIR.NO.PER (Spanish)
- *
- * Returns the internal rate of return for a schedule of cash flows that
- * is not necessarily periodic. To calculate the internal rate of return
- * for a series of periodic cash flows, use the IRR function.
- * - Reference: [Microsoft Support - XIRR Function](https://support.microsoft.com/en-us/office/xirr-function-de1242ec-6477-445b-b11b-a303ad9adc9d)
- * @param cashFlow
- * @param dates
- * @param guess
- * @returns
+ * Calculates XIRR using the compatibility API.
+ * **Excel:** `=XIRR(cashFlow, dates, guess)`.
+ * Returns the internal rate of return for a schedule that is not necessarily periodic.
+ * @param cashFlow Cash flows paired one-to-one with `dates`.
+ * @param dates Ascending, unique dates for the cash flows.
+ * @param guess Initial estimate for the annualized rate.
+ * @returns The selected converged root, or `NaN` for invalid input or no convergence.
  */
 export const xirr = (
 	cashFlow: CashFlow,
 	dates: Date[],
-	guess: number = 0.1
-) => {
-	// check at least 2 values
+	guess: number = 0.1,
+): number => {
+	try {
+		const result = xirrStrict(cashFlow, dates, guess)
+		return result.converged && result.root !== null
+			? new Decimal(result.root).toNumber()
+			: NaN
+	} catch {
+		return NaN
+	}
+}
+
+/**
+ * Calculates XIRR and returns structured solver details.
+ * Throws `FinancialError` for invalid cash flows, mismatched lengths or date errors.
+ * @param cashFlow Cash flows paired one-to-one with `dates`.
+ * @param dates Ascending, unique dates with at least two entries.
+ * @param guess Initial estimate for the annualized rate.
+ * @param options Absolute/relative tolerance and root-search limits.
+ * @returns A `SolverResult` describing convergence and selected roots.
+ */
+export const xirrStrict = (
+	cashFlow: readonly number[],
+	dates: readonly Date[],
+	guess: number = 0.1,
+	options: FunctionOptions = {},
+): SolverResult => {
+	assertCashFlow(cashFlow)
 	if (cashFlow.length < 2) {
-		// There must be at least two values (1 negative and 1 positive number).
-		return NaN
-	}
-	// check for investment
-	if (cashFlow[0] >= 0) {
-		// The first value must be a negative number.
-		return NaN
-	}
-
-	if (!cashFlow.find(transaction => transaction > 0)) {
-		// At least one transaction must be a positive number.
-		return NaN
-	}
-	if (cashFlow.length != dates.length) {
-		// The total dates must coincide with the cash flow.
-		return NaN
-	}
-
-	const precision: number = 1e-10
-
-	let rate = new Decimal(guess)
-
-	/** Net Present Value */
-	let NPV: Decimal
-	/**
-	 * Max iteration to get irr result
-	 */
-	let maxIteration = 100
-	let attempts = 0
-	let espRate: Decimal
-	const firstIrrDerivation = (
-		cashFlow: CashFlow,
-		dates: Date[],
-		rate: number
-	): number => {
-		let result = new Decimal(0)
-		const rateDecimal = new Decimal(rate).add(1)
-		for (let i = 1; i < cashFlow.length; i++) {
-			const period = dayCountByDate(dates[0], dates[i]) / NATURAL_YEAR_IN_DAYS
-			const value = new Decimal(cashFlow[i])
-			result = result.minus(value.mul(period).div(rateDecimal.pow(period + 1)))
-		}
-		return result.toNumber()
-	}
-	do {
-		NPV = new Decimal(xnpv(cashFlow, dates, rate.toNumber()))
-
-		const resultDeriv = new Decimal(
-			firstIrrDerivation(cashFlow, dates, rate.toNumber())
+		throw new FinancialError(
+			'INVALID_PERIOD',
+			'XIRR requires at least two cash flows',
 		)
+	}
+	if (cashFlow.length !== dates.length) {
+		throw new FinancialError(
+			'MISMATCHED_LENGTHS',
+			'Cash flow and date lengths must match',
+			{ cashFlowLength: cashFlow.length, datesLength: dates.length },
+		)
+	}
+	assertAscendingDates(dates)
+	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
+	if (guess <= -1) {
+		throw new FinancialError(
+			'INVALID_RATE',
+			'XIRR guess must be greater than -1',
+		)
+	}
+	if (
+		!cashFlow.some(value => value < 0) ||
+		!cashFlow.some(value => value > 0)
+	) {
+		throw new FinancialError(
+			'NO_ROOT',
+			'XIRR requires at least one negative and one positive cash flow',
+		)
+	}
 
-		if (
-			resultDeriv.isZero() ||
-			resultDeriv.isNaN() ||
-			!resultDeriv.isFinite()
-		) {
-			return Number.NaN
-		}
-		const newRate = rate.minus(NPV.div(resultDeriv))
-		espRate = new Decimal(newRate.minus(rate)).abs()
-		rate = newRate
-
-		++attempts
-	} while (
-		NPV.abs().toNumber() > precision &&
-		espRate.toNumber() > precision &&
-		attempts < maxIteration
+	const periods = dates.map(
+		date => dayCountByDate(dates[0], date) / NATURAL_YEAR_IN_DAYS,
 	)
+	const evaluate = (rate: Decimal): Decimal => {
+		const base = rate.add(1)
+		let result = new Decimal(0)
+		for (let index = 0; index < cashFlow.length; index += 1) {
+			result = result.add(
+				new Decimal(cashFlow[index]).div(base.pow(periods[index])),
+			)
+		}
+		return result
+	}
 
-	return rate.toNumber()
+	return findRoots(evaluate, {
+		...options,
+		initialGuess: options.initialGuess ?? guess,
+	})
 }

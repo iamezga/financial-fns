@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { getLastDateOfMonth } from './getLastDateOfMonth'
 
 describe('getLastDateOfMont', () => {

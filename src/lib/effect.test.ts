@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest'
 import { effect } from './effect'
 describe('effect', () => {
 	it('Should be NaN "The rate must be a number greater than 0"', () => {

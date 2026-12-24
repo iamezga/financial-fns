@@ -1,6 +1,8 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
+import { FinancialError } from '../core/errors'
+import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
+import { assertCashFlow, assertFiniteNumber } from '../core/validation'
 import { CashFlow } from '../types'
-import { npv } from './npv'
 
 /**
  * ### Internal Rate of Return (IRR)
@@ -26,75 +28,73 @@ import { npv } from './npv'
  * const IRR_Excel = 0.05995620665637970 // =IRR(range)
  *
  * // Check with NPV with IRR as rate the result must be 0 (zero)
- * const NPVWithIRR_FinancialFns = npv(cashflow, irr(cashflow)) // 5.47e-16 (0.0000000000000005)
+ * const NPVWithIRR_FinancialFns = npv(cashflow, irr(cashflow)) // approximately 0
  * const NPVWithIRR_Excel = 0.00000000003377
  *
  * ```
  */
-export const irr = (cashFlow: CashFlow, guess: number = 0.1): number => {
-	// check at least 2 values
+export const irrStrict = (
+	cashFlow: readonly number[],
+	guess: number = 0.1,
+	options: FunctionOptions = {},
+): SolverResult => {
+	assertCashFlow(cashFlow)
 	if (cashFlow.length < 2) {
-		//	There must be at least two values (1 negative and 1 positive number)//.
-		return NaN
-	}
-	// check for investment
-	if (cashFlow[0] >= 0) {
-		// The first value must be a negative number.
-		return NaN
-	}
-
-	if (!cashFlow.find(transaction => transaction > 0)) {
-		// At least one transaction must be a positive number.
-		return NaN
-	}
-
-	const precision: number = 1e-10
-
-	let rate = new Decimal(guess)
-
-	/** Net Present Value */
-	let NPV: Decimal
-	/**
-	 * Max iteration to get irr result
-	 */
-	let maxIteration = 100
-	let attempts = 0
-	let espRate: Decimal
-	const firstIrrDerivation = (cashFlow: CashFlow, rate: number): number => {
-		let result = new Decimal(0)
-		const rateDecimal = new Decimal(rate).add(1)
-		for (let i = 1; i < cashFlow.length; i++) {
-			const value = new Decimal(cashFlow[i])
-
-			result = result.minus(value.mul(i).div(rateDecimal.pow(i + 1)))
-		}
-		return result.toNumber()
-	}
-
-	do {
-		NPV = new Decimal(npv(cashFlow, rate.toNumber()))
-
-		const resultDeriv = new Decimal(
-			firstIrrDerivation(cashFlow, rate.toNumber())
+		throw new FinancialError(
+			'INVALID_PERIOD',
+			'IRR requires at least two cash flows',
+			{ length: cashFlow.length },
 		)
+	}
+	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
+	if (guess <= -1) {
+		throw new FinancialError(
+			'INVALID_RATE',
+			'IRR guess must be greater than -1',
+			{ guess },
+		)
+	}
+	if (
+		!cashFlow.some(value => value < 0) ||
+		!cashFlow.some(value => value > 0)
+	) {
+		throw new FinancialError(
+			'NO_ROOT',
+			'IRR requires at least one negative and one positive cash flow',
+		)
+	}
 
-		if (
-			resultDeriv.isZero() ||
-			resultDeriv.isNaN() ||
-			!resultDeriv.isFinite()
-		) {
-			return Number.NaN
+	const evaluate = (rate: Decimal): Decimal => {
+		let result = new Decimal(cashFlow[0])
+		const base = rate.add(1)
+		for (let index = 1; index < cashFlow.length; index += 1) {
+			result = result.add(new Decimal(cashFlow[index]).div(base.pow(index)))
 		}
-		const newRate = rate.minus(NPV.div(resultDeriv))
-		espRate = new Decimal(newRate.minus(rate)).abs()
-		rate = newRate
+		return result
+	}
 
-		++attempts
-	} while (
-		NPV.abs().toNumber() > precision &&
-		espRate.toNumber() > precision &&
-		attempts < maxIteration
-	)
+	return findRoots(evaluate, {
+		...options,
+		initialGuess: options.initialGuess ?? guess,
+	})
+}
 
-	return rate.toNumber()
+/**
+ * Calculates IRR using the compatibility API.
+ * @param cashFlow Periodic cash flows. Requires at least two values and both negative and positive signs.
+ * @param guess Initial estimate for the periodic rate.
+ * @returns The first/closest selected root, or `NaN` if no valid converged result exists.
+ */
+export const irr = (cashFlow: CashFlow, guess: number = 0.1): number => {
+	try {
+		if (cashFlow.length < 2 || cashFlow[0] >= 0) {
+			return NaN
+		}
+		const result = irrStrict(cashFlow, guess)
+		return result.converged && result.root !== null
+			? new Decimal(result.root).toNumber()
+			: NaN
+	} catch {
+		return NaN
+	}
 }

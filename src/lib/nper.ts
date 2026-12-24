@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
 
 /**
  * NPER - Number of periods
@@ -9,19 +9,19 @@ import Decimal from 'decimal.js'
  * Returns the number of periods for an investment based on periodic, constant payments and a constant interest rate.
  * - Reference: [Microsoft Support - NPER Function](https://support.microsoft.com/en-us/office/nper-function-240535b5-6653-4d2d-bfcf-b6a38151d815)
  *
- * @param rate - Annual interest rate / 12
- * @param payment
- * @param presentValue
- * @param futureValue
- * @param dueDateType
- * @returns
+ * @param rate Periodic interest rate.
+ * @param payment Constant payment per period. It must be non-zero.
+ * @param presentValue Present value of the annuity.
+ * @param futureValue Cash balance remaining after the final payment.
+ * @param dueDateType `0` for end-of-period payments, or `1` for beginning-of-period payments.
+ * @returns The number of periods, or `NaN` if the inputs do not define a valid result.
  */
 export const nper = (
 	rate: number,
 	payment: number,
 	presentValue: number,
 	futureValue: number = 0,
-	dueDateType: number = 0
+	dueDateType: number = 0,
 ) => {
 	if (payment === 0) {
 		// Payment cannot be 0
@@ -34,11 +34,7 @@ export const nper = (
 	const rateD = new Decimal(rate)
 
 	if (rate === 0) {
-		return presentValueD
-			.add(futureValueD)
-			.mul(-1)
-			.div(paymentD)
-			.toNumber()
+		return presentValueD.add(futureValueD).mul(-1).div(paymentD).toNumber()
 	}
 
 	const rateToAdd = dueDateType

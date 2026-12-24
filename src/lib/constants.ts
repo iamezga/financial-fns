@@ -15,5 +15,5 @@ export const FREQUENCIES = {
 	everyThreeMonths: 3,
 	everyFourMonths: 4,
 	everySixMonths: 6,
-	yearly: 12
+	yearly: 12,
 } as const

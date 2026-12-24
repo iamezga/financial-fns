@@ -1,4 +1,4 @@
-import Decimal from 'decimal.js'
+import { Decimal } from '../core/decimal'
 
 /**
  * ### Future value (applying a series of compound interest rates)
@@ -18,9 +18,9 @@ import Decimal from 'decimal.js'
  * @example
  * ```ts
  * const principal = 1 //investment
- * const schedule = [0.02, 0.05, 0,03]
- * const IRR_FinancialFns = fvSchedule(principal, schedule) // 370.65168
- * const IRR_Excel = 370.65168
+ * const schedule = [0.02, 0.05, 0.03]
+ * const FV_FinancialFns = fvSchedule(principal, schedule) // 1.10313
+ * const FV_Excel = 1.10313
  * ```
  */
 export const fvSchedule = (principal: number, schedule: number[]) => {

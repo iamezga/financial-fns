@@ -28,7 +28,7 @@ import { CashFlow } from '../types'
  * const IRR_Excel = 0.05995620665637970 // =IRR(range)
  *
  * // Check with NPV with IRR as rate the result must be 0 (zero)
- * const NPVWithIRR_FinancialFns = npv(cashflow, irr(cashflow)) // 5.47e-16 (0.0000000000000005)
+ * const NPVWithIRR_FinancialFns = npv(cashflow, irr(cashflow)) // approximately 0
  * const NPVWithIRR_Excel = 0.00000000003377
  *
  * ```
@@ -79,6 +79,12 @@ export const irrStrict = (
 	})
 }
 
+/**
+ * Calculates IRR using the compatibility API.
+ * @param cashFlow Periodic cash flows. Requires at least two values and both negative and positive signs.
+ * @param guess Initial estimate for the periodic rate.
+ * @returns The first/closest selected root, or `NaN` if no valid converged result exists.
+ */
 export const irr = (cashFlow: CashFlow, guess: number = 0.1): number => {
 	try {
 		if (cashFlow.length < 2 || cashFlow[0] >= 0) {

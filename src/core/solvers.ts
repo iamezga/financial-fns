@@ -45,6 +45,14 @@ const relativeTolerance = (options?: FunctionOptions): Decimal =>
 		? new Decimal(options.tolerance.relative)
 		: new Decimal('1e-10')
 
+/**
+ * Finds one root by bisection within an existing sign-changing bracket.
+ * @param evaluate Financial equation whose root is being calculated.
+ * @param lower Lower bracket bound.
+ * @param upper Upper bracket bound.
+ * @param options Solver tolerance and iteration limits.
+ * @returns A structured result with convergence status and selected root.
+ */
 export const bisect = (
 	evaluate: SolverFunction,
 	lower: Decimal,
@@ -162,6 +170,12 @@ export const bisect = (
 	}
 }
 
+/**
+ * Searches the financial rate domain for sign-changing roots.
+ * @param evaluate Financial equation whose roots are being calculated.
+ * @param options Root selection, initial guess and solver limits.
+ * @returns A structured result containing all found roots and the selected root.
+ */
 export const findRoots = (
 	evaluate: SolverFunction,
 	options?: FunctionOptions,

@@ -11,20 +11,13 @@ import { NATURAL_YEAR_IN_DAYS } from './constants'
 import { dayCountByDate } from './dayCountByDate'
 
 /**
- * ### Internal Rate of Return (IRR) for a series of cash flows.
- *
- * **Excel**:
- * - =XIRR (English)
- * - =TIR.NO.PER (Spanish)
- *
- * Returns the internal rate of return for a schedule of cash flows that
- * is not necessarily periodic. To calculate the internal rate of return
- * for a series of periodic cash flows, use the IRR function.
- * - Reference: [Microsoft Support - XIRR Function](https://support.microsoft.com/en-us/office/xirr-function-de1242ec-6477-445b-b11b-a303ad9adc9d)
- * @param cashFlow
- * @param dates
- * @param guess
- * @returns
+ * Calculates XIRR using the compatibility API.
+ * **Excel:** `=XIRR(cashFlow, dates, guess)`.
+ * Returns the internal rate of return for a schedule that is not necessarily periodic.
+ * @param cashFlow Cash flows paired one-to-one with `dates`.
+ * @param dates Ascending, unique dates for the cash flows.
+ * @param guess Initial estimate for the annualized rate.
+ * @returns The selected converged root, or `NaN` for invalid input or no convergence.
  */
 export const xirr = (
 	cashFlow: CashFlow,
@@ -41,6 +34,15 @@ export const xirr = (
 	}
 }
 
+/**
+ * Calculates XIRR and returns structured solver details.
+ * Throws `FinancialError` for invalid cash flows, mismatched lengths or date errors.
+ * @param cashFlow Cash flows paired one-to-one with `dates`.
+ * @param dates Ascending, unique dates with at least two entries.
+ * @param guess Initial estimate for the annualized rate.
+ * @param options Absolute/relative tolerance and root-search limits.
+ * @returns A `SolverResult` describing convergence and selected roots.
+ */
 export const xirrStrict = (
 	cashFlow: readonly number[],
 	dates: readonly Date[],

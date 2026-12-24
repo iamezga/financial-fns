@@ -10,6 +10,9 @@ export type FinancialErrorCode =
 	| 'MULTIPLE_ROOTS'
 	| 'MAX_ITERATIONS'
 
+/**
+ * Structured error thrown for invalid financial domains and solver states.
+ */
 export class FinancialError extends Error {
 	readonly code: FinancialErrorCode
 	readonly details: Readonly<Record<string, unknown>>

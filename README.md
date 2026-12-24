@@ -205,6 +205,74 @@ const annualRate = rate(4 * 12, -200, 8000) * 12
 console.log(annualRate) // 0.09241766985852493
 ```
 
+## Phase 4 functions
+
+### Time value of money
+
+```ts
+pv(rate, totalPeriods, payment, (futureValue = 0), (dueDateType = 0))
+pmt(rate, totalPeriods, presentValue, (futureValue = 0), (dueDateType = 0))
+ipmt(
+	rate,
+	period,
+	totalPeriods,
+	presentValue,
+	(futureValue = 0),
+	(dueDateType = 0),
+)
+ppmt(
+	rate,
+	period,
+	totalPeriods,
+	presentValue,
+	(futureValue = 0),
+	(dueDateType = 0),
+)
+mirr(cashFlows, financeRate, reinvestRate)
+amortizationSchedule(
+	rate,
+	totalPeriods,
+	presentValue,
+	(futureValue = 0),
+	(dueDateType = 0),
+)
+```
+
+These functions use the existing decimal core and return `NaN` for invalid legacy inputs.
+`dueDateType` is `0` for end-of-period and `1` for beginning-of-period.
+
+### Depreciation
+
+```ts
+sln(cost, salvage, life)
+syd(cost, salvage, life, period)
+db(cost, salvage, life, period, (month = 12))
+ddb(cost, salvage, life, period, (factor = 2))
+vdb(
+	cost,
+	salvage,
+	life,
+	startPeriod,
+	endPeriod,
+	(factor = 2),
+	(noSwitch = false),
+)
+```
+
+Period, life and range arguments are validated. Invalid inputs return `NaN` in the
+compatibility API.
+
+### Duration and convexity
+
+```ts
+macaulayDuration(cashFlows, yieldRate, (frequency = 1))
+modifiedDuration(cashFlows, yieldRate, (frequency = 1))
+convexity(cashFlows, yieldRate, (frequency = 1))
+```
+
+Cash flows are assumed to occur at periods `1` through `n`. Fixed-income reference
+vectors are maintained in `tests/conformance/v1/fixed-income.json`.
+
 ## NPER
 
 Calculate number of periods

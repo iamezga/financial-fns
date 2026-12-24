@@ -100,6 +100,10 @@ const roundQuotient = (numerator: bigint, denominator: bigint): bigint => {
 	return negative ? -rounded : rounded
 }
 
+/**
+ * Internal arbitrary-precision decimal implementation backed by integers.
+ * Supports exact parsing and deterministic financial arithmetic.
+ */
 export class Decimal {
 	readonly state: DecimalState
 

@@ -12,7 +12,8 @@
 		"skipLibCheck": true,
 		"forceConsistentCasingInFileNames": true,
 		"moduleResolution": "Bundler",
-		"exactOptionalPropertyTypes": true
+		"exactOptionalPropertyTypes": true,
+		"resolveJsonModule": true
 	},
 	"include": ["src"],
 	"exclude": ["src/**/*.test.ts"]

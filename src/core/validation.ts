@@ -1,6 +1,12 @@
 import { DecimalLike } from './decimal'
 import { FinancialError } from './errors'
 
+/**
+ * Throws when a decimal-like value is not finite.
+ * @param value Value to validate.
+ * @param code Error code to use for the validation failure.
+ * @param name Human-readable field name included in error details.
+ */
 export const assertFiniteNumber = (
 	value: DecimalLike,
 	code: 'INVALID_NUMBER' | 'INVALID_RATE' | 'INVALID_PERIOD' = 'INVALID_NUMBER',
@@ -22,6 +28,10 @@ export const assertFiniteNumber = (
 	}
 }
 
+/**
+ * Throws when a cash-flow array is empty or contains a non-finite value.
+ * @param cashFlow Cash-flow values to validate.
+ */
 export const assertCashFlow = (cashFlow: readonly number[]): void => {
 	if (cashFlow.length === 0) {
 		throw new FinancialError('EMPTY_CASH_FLOW', 'Cash flow cannot be empty')
@@ -31,6 +41,11 @@ export const assertCashFlow = (cashFlow: readonly number[]): void => {
 	})
 }
 
+/**
+ * Throws when a date is missing or invalid.
+ * @param date Date to validate.
+ * @param name Human-readable field name included in error details.
+ */
 export const assertDate = (date: Date, name = 'date'): void => {
 	if (!(date instanceof Date) || !Number.isFinite(date.getTime())) {
 		throw new FinancialError('INVALID_DATE', `${name} must be a valid Date`, {
@@ -39,6 +54,10 @@ export const assertDate = (date: Date, name = 'date'): void => {
 	}
 }
 
+/**
+ * Throws when dates are invalid, descending or duplicated.
+ * @param dates Ascending date series to validate.
+ */
 export const assertAscendingDates = (dates: readonly Date[]): void => {
 	dates.forEach((date, index) => assertDate(date, `dates[${index}]`))
 	for (let index = 1; index < dates.length; index += 1) {

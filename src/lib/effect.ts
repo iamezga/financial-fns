@@ -9,9 +9,9 @@ import { Decimal } from '../core/decimal'
  * - =INT.EFECTIVO (Spanish)
  *
  * ### Reference: [Microsoft Support - EFFECT Function](https://support.microsoft.com/en-us/office/effect-function-910d4e4c-79e2-4009-95e6-507e04f11bc4)
- * @param rate
- * @param nPeriods
- * @returns
+ * @param rate Nominal annual interest rate, greater than zero.
+ * @param nPeriods Number of compounding periods per year, at least one.
+ * @returns The effective annual rate, or `NaN` for invalid inputs.
  */
 export const effect = (rate: number, nPeriods: number) => {
 	if (isNaN(rate) || rate <= 0) {

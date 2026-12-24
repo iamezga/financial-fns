@@ -15,9 +15,12 @@ import { dayCountByDate } from './dayCountByDate'
  * - Reference: [Microsoft Support - NPV Function](https://support.microsoft.com/en-us/office/npv-function-8672cb67-2576-4d07-b67b-ac28acf2a568)
  *
  *
- * @param cashFlow
- * @param rate
- * @returns
+ * The first cash flow is undiscounted and is associated with `dates[0]`. All
+ * later cash flows use actual elapsed days divided by 365.
+ * @param cashFlow Cash flows ordered by date.
+ * @param dates Dates corresponding one-to-one with the cash flows.
+ * @param rate Annual discount rate. It must be finite and greater than -1.
+ * @returns The net present value, or `NaN` for invalid lengths or dates.
  *
  * @example
  * ```ts

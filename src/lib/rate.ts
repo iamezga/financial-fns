@@ -11,6 +11,14 @@ import { assertFiniteNumber } from '../core/validation'
  * - =TASA (Spanish)
  *
  * Returns the interest rate per period of an annuity.
+ * Invalid legacy inputs return `NaN`.
+ * @param nPeriods Positive number of payment periods.
+ * @param payment Constant payment per period.
+ * @param presentValue Present value of the annuity.
+ * @param futureValue Cash balance remaining after the final payment.
+ * @param dueDateType `0` for end-of-period payments, or `1` for beginning-of-period payments.
+ * @param guess Initial estimate for the periodic rate.
+ * @returns The periodic rate, or `NaN` if no root converges.
  */
 export const rate = (
 	nPeriods: number,
@@ -37,6 +45,18 @@ export const rate = (
 	}
 }
 
+/**
+ * Calculates an annuity's periodic rate and returns structured solver details.
+ * Throws `FinancialError` for invalid rates, periods, signs or payment timing.
+ * @param nPeriods Positive number of payment periods.
+ * @param payment Constant payment per period.
+ * @param presentValue Present value of the annuity.
+ * @param futureValue Cash balance remaining after the final payment.
+ * @param dueDateType `0` for end-of-period payments, or `1` for beginning-of-period payments.
+ * @param guess Initial estimate for the periodic rate.
+ * @param options Absolute/relative tolerance and root-search limits.
+ * @returns A `SolverResult` describing convergence and the selected root.
+ */
 export const rateStrict = (
 	nPeriods: number,
 	payment: number,

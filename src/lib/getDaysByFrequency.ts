@@ -1,9 +1,9 @@
 import { Frequency } from '../types'
 
 /**
- * Get total days in a frequency
- * @param frequency
- * @returns
+ * Returns the approximate number of days represented by a frequency code.
+ * @param frequency Frequency code: 7, 14, 1, 2, 3, 4, 6 or 12.
+ * @returns The approximate day count, or `NaN` for an unsupported code.
  * @example
  * weekly: 7,
  * biWeekly: 14,
@@ -19,7 +19,7 @@ export const getDaysByFrequency = (frequency: Frequency): number => {
 		case 7:
 			return frequency
 		case 14:
-			return 15
+			return 14
 		case 1:
 		case 2:
 		case 3:

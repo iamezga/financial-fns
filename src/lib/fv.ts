@@ -14,7 +14,8 @@ import { Decimal } from '../core/decimal'
  * @param totalPeriods The total number of payment periods
  * @param payment Payment for each period. It cannot change between periods.
  * @param presentValue default 0 - The present value, or the lump-sum amount that a series of future payments is worth right now
- * @param dueDateType 0 (default) = At the end of the period | true = At the beginning of the period.
+ * @param dueDateType `0` (default) for end-of-period payments, or `1` for beginning-of-period payments.
+ * @returns The future value, or `NaN` for an invalid finite-domain input.
  */
 export const fv = (
 	rate: number,

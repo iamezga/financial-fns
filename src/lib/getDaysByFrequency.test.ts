@@ -10,9 +10,9 @@ describe('getDaysInFrequency', () => {
 		const frequency = 7
 		expect(getDaysByFrequency(frequency)).toEqual(7)
 	})
-	it('Should be 15 days - biWeekly', () => {
+	it('Should be 14 days - biWeekly', () => {
 		const frequency = 14
-		expect(getDaysByFrequency(frequency)).toEqual(15)
+		expect(getDaysByFrequency(frequency)).toEqual(14)
 	})
 	it('Should be 30 days - monthly', () => {
 		const frequency = 1

@@ -1,11 +1,12 @@
 import { Decimal } from '../core/decimal'
 import { round } from './round'
 /**
- * Count days between two dates without time
- * @param from
- * @param to
- * @param abs
- * @returns integer
+ * Counts whole elapsed calendar days between two dates.
+ * The input dates are copied and normalized to UTC midnight; neither date is mutated.
+ * @param from Starting date.
+ * @param to Ending date.
+ * @param abs When `true`, returns the absolute day count.
+ * @returns An integer day count, or `NaN` for invalid dates.
  */
 export const dayCountByDate = (
 	from: Date,

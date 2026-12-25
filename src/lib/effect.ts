@@ -3,17 +3,17 @@ import { FinancialError } from '../core/errors'
 import { assertFiniteNumber, assertPositiveInteger } from '../core/validation'
 
 /**
- * ### Effective annual interest rate
- * Returns the effective annual interest rate, given the
- * nominal annual interest rate and the number of compounding periods per year.
- * **Excel**:
- * - =EFFECT (English)
- * - =INT.EFECTIVO (Spanish)
- *
- * ### Reference: [Microsoft Support - EFFECT Function](https://support.microsoft.com/en-us/office/effect-function-910d4e4c-79e2-4009-95e6-507e04f11bc4)
- * @param rate Nominal annual interest rate, greater than zero.
- * @param nPeriods Number of compounding periods per year, at least one.
+ * Calculates the effective annual interest rate for a nominal rate and
+ * compounding periods per year.
+ * Excel: `EFFECT`; Spanish: `INT.EFECTIVO`.
+ * @param rate Nominal annual decimal interest rate. It must be finite and greater than zero.
+ * @param nPeriods Positive integer number of compounding periods per year.
  * @returns The effective annual rate, or `NaN` for invalid inputs.
+ * @example
+ * ```ts
+ * effect(0.1, 12)
+ * ```
+ * @see https://support.microsoft.com/en-us/office/effect-function-910d4e4c-79e2-4009-95e6-507e04f11bc4
  */
 export const effect = (rate: number, nPeriods: number): number => {
 	try {

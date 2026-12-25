@@ -1,11 +1,10 @@
 import { LastDateOfMonth } from '../types'
 
 /**
- * Get last date of month.
- * This function needs the year to correctly return the last date of February.
- * @param month 0 to 11
- * @param year 4 digits - e.g 2022
- * @returns 28 | 29 | 30 | 31
+ * Returns the last calendar day of a month.
+ * @param month Zero-based month index from 0 through 11.
+ * @param year Four-digit Gregorian year used to account for leap years.
+ * @returns 28, 29, 30 or 31 for a valid month and year.
  */
 export const getLastDateOfMonth = (
 	month: number,

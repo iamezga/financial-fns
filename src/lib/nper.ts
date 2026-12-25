@@ -4,20 +4,19 @@ import { assertFiniteNumber, assertRateAboveMinusOne } from '../core/validation'
 import { DueDate } from './annuity'
 
 /**
- * NPER - Number of periods
- * **Excel**:
- * - =NPER (English)
- * - =NPER (Spanish)
- *
- * Returns the number of periods for an investment based on periodic, constant payments and a constant interest rate.
- * - Reference: [Microsoft Support - NPER Function](https://support.microsoft.com/en-us/office/nper-function-240535b5-6653-4d2d-bfcf-b6a38151d815)
- *
- * @param rate Periodic interest rate.
- * @param payment Constant payment per period. It must be non-zero.
- * @param presentValue Present value of the annuity.
+ * Calculates the number of payment periods for a constant-rate annuity.
+ * Excel: `NPER`; Spanish: `NPER`.
+ * @param rate Periodic interest rate. It must be finite and greater than -1.
+ * @param payment Constant payment per period. It must be finite and non-zero.
+ * @param presentValue Present value of the annuity, in the same currency unit.
  * @param futureValue Cash balance remaining after the final payment.
  * @param dueDateType `0` for end-of-period payments, or `1` for beginning-of-period payments.
  * @returns The number of periods, or `NaN` if the inputs do not define a valid result.
+ * @example
+ * ```ts
+ * nper(0.12 / 12, -100, -1000, 10000, 1)
+ * ```
+ * @see https://support.microsoft.com/en-us/office/nper-function-240535b5-6653-4d2d-bfcf-b6a38151d815
  */
 export const nper = (
 	rate: number,

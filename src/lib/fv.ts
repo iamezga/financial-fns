@@ -3,21 +3,20 @@ import { assertFiniteNumber } from '../core/validation'
 import { assertAnnuityArguments, DueDate } from './annuity'
 
 /**
- * ## Future Value.
- * Calculates the future value of an investment based on a constant interest rate. You can use FV with either periodic, constant payments, or a single lump sum payment.
- *
- * **Excel**:
- * - =FV (English)
- * - =VF (Spanish)
- *
- * ### Reference: [Microsoft Support - FV Function](https://support.microsoft.com/en-us/office/fv-function-2eef9f44-a084-4c61-bdd8-4fe4bb1b71b3)
- *
- * @param rate Annual Interest rate period / 12
- * @param totalPeriods The total number of payment periods
- * @param payment Payment for each period. It cannot change between periods.
- * @param presentValue default 0 - The present value, or the lump-sum amount that a series of future payments is worth right now
- * @param dueDateType `0` (default) for end-of-period payments, or `1` for beginning-of-period payments.
- * @returns The future value, or `NaN` for an invalid finite-domain input.
+ * Calculates the future value of a constant-rate annuity or lump-sum investment.
+ * Excel: `FV`; Spanish: `VF`.
+ * @param rate Periodic interest rate. It must be finite and greater than -1.
+ * @param totalPeriods Positive integer number of payment periods.
+ * @param payment Constant payment made each period.
+ * @param presentValue Present value or lump sum at period zero.
+ * @param dueDateType `0` for end-of-period payments or `1` for beginning-of-period payments.
+ * @returns The future value, or `NaN` for invalid rates, periods, timing or
+ * non-finite values.
+ * @example
+ * ```ts
+ * fv(0.05, 10, -100, 1000, 0)
+ * ```
+ * @see https://support.microsoft.com/en-us/office/fv-function-2eef9f44-a084-4c61-bdd8-4fe4bb1b71b3
  */
 export const fv = (
 	rate: number,

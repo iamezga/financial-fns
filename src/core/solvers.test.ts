@@ -6,6 +6,8 @@ import {
 	assertAscendingDates,
 	assertCashFlow,
 	assertFiniteNumber,
+	assertPositiveInteger,
+	assertRateAboveMinusOne,
 } from './validation'
 
 describe('solver framework', () => {
@@ -176,5 +178,22 @@ describe('solver framework', () => {
 		expect(() =>
 			assertAscendingDates([new Date('2024-01-01'), new Date('2024-01-01')]),
 		).toThrowError(FinancialError)
+	})
+
+	it('validates positive integers and rates above -1', () => {
+		expect(() => assertPositiveInteger(0)).toThrowError(FinancialError)
+		expect(() => assertPositiveInteger(1.5)).toThrowError(FinancialError)
+		expect(() => assertPositiveInteger(Infinity)).toThrowError(FinancialError)
+		expect(() => assertPositiveInteger('12')).not.toThrow()
+		expect(() => assertPositiveInteger(12n)).not.toThrow()
+		expect(() => assertPositiveInteger(new Decimal('12'))).not.toThrow()
+		expect(() => assertPositiveInteger('12.5')).toThrowError(FinancialError)
+		expect(() => assertPositiveInteger(12)).not.toThrow()
+		expect(() => assertRateAboveMinusOne(-1)).toThrowError(FinancialError)
+		expect(() => assertRateAboveMinusOne(Infinity)).toThrowError(FinancialError)
+		expect(() => assertRateAboveMinusOne('-0.5')).not.toThrow()
+		expect(() => assertRateAboveMinusOne(1n)).not.toThrow()
+		expect(() => assertRateAboveMinusOne(new Decimal('0.1'))).not.toThrow()
+		expect(() => assertRateAboveMinusOne(0)).not.toThrow()
 	})
 })

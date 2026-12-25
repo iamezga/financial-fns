@@ -14,4 +14,12 @@ describe('FV', () => {
 	it('combines the end-of-period payment and present value independently', () => {
 		expect(fv(0.05, 10, -100, 1000, 0)).toBeCloseTo(-371.105373222558)
 	})
+	it('returns NaN for invalid finite domains', () => {
+		expect(fv(-1, 12, -100)).toBeNaN()
+		expect(fv(0.05, 0, -100)).toBeNaN()
+		expect(fv(0.05, 12.5, -100)).toBeNaN()
+		expect(fv(0.05, 12, Infinity)).toBeNaN()
+		expect(fv(0.05, 12, -100, NaN)).toBeNaN()
+		expect(fv(0.05, 12, -100, 0, <any>2)).toBeNaN()
+	})
 })

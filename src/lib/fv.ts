@@ -1,4 +1,6 @@
 import { Decimal } from '../core/decimal'
+import { assertFiniteNumber } from '../core/validation'
+import { assertAnnuityArguments, DueDate } from './annuity'
 
 /**
  * ## Future Value.
@@ -22,24 +24,31 @@ export const fv = (
 	totalPeriods: number,
 	payment: number,
 	presentValue: number = 0,
-	dueDateType: number = 0,
-) => {
-	if (rate === 0) return -(presentValue + payment * totalPeriods)
-	const rateDecimal = new Decimal(rate)
-	const term = rateDecimal.add(1).pow(totalPeriods)
-	const presentValueDecimal = new Decimal(presentValue)
-	if (dueDateType) {
-		return -new Decimal(presentValueDecimal.mul(term))
-			.add(
-				new Decimal(payment)
-					.mul(rateDecimal.add(1))
-					.mul(term.minus(1))
-					.div(rateDecimal),
-			)
+	dueDateType: DueDate = 0,
+): number => {
+	try {
+		assertAnnuityArguments(rate, totalPeriods, dueDateType)
+		assertFiniteNumber(payment, 'INVALID_NUMBER', 'payment')
+		assertFiniteNumber(presentValue, 'INVALID_NUMBER', 'presentValue')
+		if (rate === 0) return -(presentValue + payment * totalPeriods)
+		const rateDecimal = new Decimal(rate)
+		const term = rateDecimal.add(1).pow(totalPeriods)
+		const presentValueDecimal = new Decimal(presentValue)
+		if (dueDateType) {
+			return -new Decimal(presentValueDecimal.mul(term))
+				.add(
+					new Decimal(payment)
+						.mul(rateDecimal.add(1))
+						.mul(term.minus(1))
+						.div(rateDecimal),
+				)
+				.toNumber()
+		}
+		return -presentValueDecimal
+			.mul(term)
+			.add(new Decimal(payment).mul(term.minus(1)).div(rateDecimal))
 			.toNumber()
+	} catch {
+		return NaN
 	}
-	return -presentValueDecimal
-		.mul(term)
-		.add(new Decimal(payment).mul(term.minus(1)).div(rateDecimal))
-		.toNumber()
 }

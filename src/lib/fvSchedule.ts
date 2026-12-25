@@ -1,4 +1,5 @@
 import { Decimal } from '../core/decimal'
+import { assertFiniteNumber } from '../core/validation'
 
 /**
  * ### Future value (applying a series of compound interest rates)
@@ -28,16 +29,19 @@ export const fvSchedule = (
 	schedule: readonly number[],
 ): number => {
 	if (!Array.isArray(schedule) || !schedule.length) {
-		// Schedule must be an array of numbers
 		return NaN
 	}
 
-	let futureValue = new Decimal(principal)
-	for (let i = 0; i < schedule.length; i++) {
-		if (isNaN(schedule[i])) {
-			return NaN
+	try {
+		assertFiniteNumber(principal, 'INVALID_NUMBER', 'principal')
+		let futureValue = new Decimal(principal)
+		for (let i = 0; i < schedule.length; i++) {
+			assertFiniteNumber(schedule[i], 'INVALID_NUMBER', `schedule[${i}]`)
+			futureValue = futureValue.mul(1 + schedule[i])
 		}
-		futureValue = futureValue.mul(1 + schedule[i])
+		const result = futureValue.toNumber()
+		return Number.isFinite(result) ? result : NaN
+	} catch {
+		return NaN
 	}
-	return futureValue.toNumber()
 }

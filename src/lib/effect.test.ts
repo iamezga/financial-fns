@@ -13,4 +13,10 @@ describe('effect', () => {
 	it('Should be close to 0.0535426673707584 (excel)', () => {
 		expect(effect(0.0525, 4)).toBeCloseTo(0.0535426673707584)
 	})
+	it('returns NaN for non-finite and fractional period counts', () => {
+		expect(effect(Infinity, 12)).toBeNaN()
+		expect(effect(0.1, Infinity)).toBeNaN()
+		expect(effect(0.1, 12.5)).toBeNaN()
+		expect(effect(-0.1, 12)).toBeNaN()
+	})
 })

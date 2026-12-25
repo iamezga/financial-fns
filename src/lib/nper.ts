@@ -1,4 +1,7 @@
 import { Decimal } from '../core/decimal'
+import { FinancialError } from '../core/errors'
+import { assertFiniteNumber, assertRateAboveMinusOne } from '../core/validation'
+import { DueDate } from './annuity'
 
 /**
  * NPER - Number of periods
@@ -21,44 +24,57 @@ export const nper = (
 	payment: number,
 	presentValue: number,
 	futureValue: number = 0,
-	dueDateType: number = 0,
-) => {
-	if (payment === 0) {
-		// Payment cannot be 0
+	dueDateType: DueDate = 0,
+): number => {
+	try {
+		assertRateAboveMinusOne(rate, 'rate')
+		assertFiniteNumber(payment, 'INVALID_NUMBER', 'payment')
+		assertFiniteNumber(presentValue, 'INVALID_NUMBER', 'presentValue')
+		assertFiniteNumber(futureValue, 'INVALID_NUMBER', 'futureValue')
+		if (dueDateType !== 0 && dueDateType !== 1) {
+			throw new FinancialError('INVALID_NUMBER', 'dueDateType must be 0 or 1', {
+				dueDateType,
+			})
+		}
+		if (payment === 0) {
+			// Payment cannot be 0
+			return NaN
+		}
+
+		const presentValueD = new Decimal(presentValue)
+		const futureValueD = new Decimal(futureValue)
+		const paymentD = new Decimal(payment)
+		const rateD = new Decimal(rate)
+
+		if (rate === 0) {
+			return presentValueD.add(futureValueD).mul(-1).div(paymentD).toNumber()
+		}
+
+		const rateToAdd = dueDateType
+			? paymentD.mul(rateD.add(1)).div(rateD)
+			: paymentD.div(rateD)
+
+		let futureValueTemp = futureValueD.mul(-1).add(rateToAdd)
+		let presentValueTemp = presentValueD.add(rateToAdd)
+
+		if (futureValueTemp.lessThan(0) && presentValueTemp.lessThan(0)) {
+			futureValueTemp = futureValueTemp.mul(-1)
+			presentValueTemp = presentValueTemp.mul(-1)
+		}
+		if (
+			futureValueTemp.lessThanOrEqualTo(0) ||
+			presentValueTemp.lessThanOrEqualTo(0)
+		) {
+			//Cannot Calculate NPER
+			return NaN
+		}
+
+		return futureValueTemp
+			.naturalLogarithm()
+			.minus(presentValueTemp.naturalLogarithm())
+			.div(rateD.add(1).naturalLogarithm())
+			.toNumber()
+	} catch {
 		return NaN
 	}
-
-	const presentValueD = new Decimal(presentValue)
-	const futureValueD = new Decimal(futureValue)
-	const paymentD = new Decimal(payment)
-	const rateD = new Decimal(rate)
-
-	if (rate === 0) {
-		return presentValueD.add(futureValueD).mul(-1).div(paymentD).toNumber()
-	}
-
-	const rateToAdd = dueDateType
-		? paymentD.mul(rateD.add(1)).div(rateD)
-		: paymentD.div(rateD)
-
-	let futureValueTemp = futureValueD.mul(-1).add(rateToAdd)
-	let presentValueTemp = presentValueD.add(rateToAdd)
-
-	if (futureValueTemp.lessThan(0) && presentValueTemp.lessThan(0)) {
-		futureValueTemp = futureValueTemp.mul(-1)
-		presentValueTemp = presentValueTemp.mul(-1)
-	}
-	if (
-		futureValueTemp.lessThanOrEqualTo(0) ||
-		presentValueTemp.lessThanOrEqualTo(0)
-	) {
-		//Cannot Calculate NPER
-		return NaN
-	}
-
-	return futureValueTemp
-		.naturalLogarithm()
-		.minus(presentValueTemp.naturalLogarithm())
-		.div(rateD.add(1).naturalLogarithm())
-		.toNumber()
 }

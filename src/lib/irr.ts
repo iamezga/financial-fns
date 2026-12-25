@@ -18,9 +18,12 @@ import { CashFlow } from '../types'
  * payments (negative values) and income (positive values) that occur at regular periods.
  * - Reference: [Microsoft Support - IRR Function](https://support.microsoft.com/en-us/office/irr-function-64925eaa-9988-495b-b290-3ad0c163c1bc)
  *
- * @param cashFlow
- * @param guess
- * @returns
+ * @param cashFlow Ordered periodic cash flows. Requires at least two values
+ * and both negative and positive signs.
+ * @param guess Initial estimate for the periodic rate. It must be finite and
+ * greater than -1.
+ * @param options Absolute/relative tolerance and root-search limits.
+ * @returns A structured solver result. Invalid domains throw `FinancialError`.
  * @example
  * ```ts
  * const cashflow = [ -112, 44.05, 41.81, 39.57 ]

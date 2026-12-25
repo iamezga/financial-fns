@@ -65,4 +65,27 @@ describe('1.0 public API', () => {
 		expect(cashFlow).toEqual([-100, 110])
 		expect(dates.map(date => date.getTime())).toEqual(originalDates)
 	})
+
+	it('preserves the legacy, strict and solver contract boundaries', () => {
+		expect(financialFns.irr([])).toBeNaN()
+		expect(financialFns.xirr([-1, 2], <any>[])).toBeNaN()
+		expect(financialFns.rate(0, -200, 8000)).toBeNaN()
+
+		expect(() => financialFns.irrStrict([])).toThrowError(
+			financialFns.FinancialError,
+		)
+		expect(() =>
+			financialFns.xirrStrict(
+				[-1, 2],
+				[new Date('2024-01-01'), new Date('2024-01-01')],
+			),
+		).toThrowError(financialFns.FinancialError)
+		expect(() => financialFns.rateStrict(0, -200, 8000)).toThrowError(
+			financialFns.FinancialError,
+		)
+
+		const irrResult = financialFns.irrStrict([-112, 44.05, 41.81, 39.57])
+		expect(irrResult.status).toBe('converged')
+		expect(irrResult.converged).toBe(true)
+	})
 })

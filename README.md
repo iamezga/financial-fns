@@ -500,6 +500,26 @@ and `details`, and solver APIs expose convergence through
 `SolverResult.status`. Public array inputs are readonly and the library does
 not mutate caller-owned arrays or `Date` instances.
 
+### Legacy and strict contracts
+
+| Situation                         | Legacy API behavior                    | Strict IRR/XIRR/RATE behavior                                          |
+| --------------------------------- | -------------------------------------- | ---------------------------------------------------------------------- |
+| Empty cash flow                   | Return `NaN`                           | Throw `FinancialError(code: "EMPTY_CASH_FLOW")`                        |
+| Non-finite number                 | Return `NaN`                           | Throw `FinancialError(code: "INVALID_NUMBER")`                         |
+| Invalid or below-minus-one rate   | Return `NaN`                           | Throw `FinancialError(code: "INVALID_RATE")`                           |
+| Invalid period or mismatch        | Return `NaN`                           | Throw `FinancialError(code: "INVALID_PERIOD" or "MISMATCHED_LENGTHS")` |
+| Invalid/duplicate/descending date | Return `NaN`                           | Throw `FinancialError(code: "INVALID_DATE" or "DATES_NOT_ASCENDING")`  |
+| Missing sign or required root     | Return `NaN`                           | Throw `FinancialError(code: "NO_ROOT")`                                |
+| Valid bracket with no convergence | Return `NaN`                           | Return `SolverResult(status: "no-bracket" or "max-iterations")`        |
+| Multiple roots found              | Return one compatibility root or `NaN` | Return `SolverResult(status: "multiple-roots")`                        |
+
+Legacy adapters intentionally catch their strict/domain failures and preserve
+`NaN` where 1.x compatibility requires it. This is a compatibility policy, not
+silent success: each legacy return should be interpreted as an invalid or
+non-converged domain. The strict variants do not return `NaN`; they throw
+`FinancialError` for invalid domains and expose convergence through
+`SolverResult.status`.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

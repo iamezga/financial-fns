@@ -1,3 +1,4 @@
+/** Stable public error codes returned by strict financial APIs. */
 export type FinancialErrorCode =
 	| 'EMPTY_CASH_FLOW'
 	| 'MISMATCHED_LENGTHS'

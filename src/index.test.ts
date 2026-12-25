@@ -46,4 +46,23 @@ describe('1.0 public API', () => {
 			].sort(),
 		)
 	})
+
+	it('accepts readonly cash flows and dates without mutating caller data', () => {
+		const cashFlow = Object.freeze([-100, 110]) as readonly number[]
+		const dates = Object.freeze([
+			new Date('2024-01-01T00:00:00.000Z'),
+			new Date('2025-01-01T00:00:00.000Z'),
+		]) as readonly Date[]
+		const originalDates = dates.map(date => date.getTime())
+
+		expect(financialFns.npv(cashFlow, 0.1)).toBeTypeOf('number')
+		expect(financialFns.xnpv(cashFlow, dates, 0.1)).toBeTypeOf('number')
+		expect(financialFns.irr(cashFlow)).toBeTypeOf('number')
+		expect(financialFns.xirr(cashFlow, dates)).toBeTypeOf('number')
+		expect(financialFns.fvSchedule(100, Object.freeze([0.1, 0.2]))).toBeTypeOf(
+			'number',
+		)
+		expect(cashFlow).toEqual([-100, 110])
+		expect(dates.map(date => date.getTime())).toEqual(originalDates)
+	})
 })

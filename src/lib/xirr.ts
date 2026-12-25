@@ -21,7 +21,7 @@ import { dayCountByDate } from './dayCountByDate'
  */
 export const xirr = (
 	cashFlow: CashFlow,
-	dates: Date[],
+	dates: readonly Date[],
 	guess: number = 0.1,
 ): number => {
 	try {

@@ -31,7 +31,11 @@ import { dayCountByDate } from './dayCountByDate'
  * const NPV_Excel = 5.53790067583623 // =NPV(0,1;cashFlow;dates)
  * ```
  */
-export const xnpv = (cashFlow: CashFlow, dates: Date[], rate: number = 0) => {
+export const xnpv = (
+	cashFlow: CashFlow,
+	dates: readonly Date[],
+	rate: number = 0,
+): number => {
 	if (
 		cashFlow.length === 0 ||
 		cashFlow.length !== dates.length ||

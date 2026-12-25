@@ -14,7 +14,7 @@ import { Decimal } from '../core/decimal'
  *
  * @param principal The present value
  * @param schedule Array of interest rates to apply.
- * @returns
+ * @returns The future value, or `NaN` for an empty, non-array or invalid schedule.
  * @example
  * ```ts
  * const principal = 1 //investment
@@ -23,7 +23,10 @@ import { Decimal } from '../core/decimal'
  * const FV_Excel = 1.10313
  * ```
  */
-export const fvSchedule = (principal: number, schedule: number[]) => {
+export const fvSchedule = (
+	principal: number,
+	schedule: readonly number[],
+): number => {
 	if (!Array.isArray(schedule) || !schedule.length) {
 		// Schedule must be an array of numbers
 		return NaN

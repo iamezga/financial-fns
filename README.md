@@ -485,6 +485,21 @@ Version 1.0.0 is the API compatibility baseline. Existing flat imports from
   subpaths only after they are explicitly documented; the root export is the
   frozen compatibility surface.
 
+## API contract matrix
+
+| API family                     | Invalid or non-finite input                    | No converged root             | `NaN`                              | Public result  |
+| ------------------------------ | ---------------------------------------------- | ----------------------------- | ---------------------------------- | -------------- |
+| Legacy numeric APIs            | Returns `NaN` intentionally                    | Returns `NaN` when applicable | Preserved for compatibility        | `number`       |
+| Strict IRR, XIRR and RATE APIs | Throws `FinancialError`                        | Returns `SolverResult.status` | Not used                           | `SolverResult` |
+| Shared validation helpers      | Throws `FinancialError`                        | Not applicable                | Not used                           | `void`         |
+| Solver core                    | Returns an invalid-domain or no-bracket result | Returns `SolverResult.status` | No public throw for solver domains | `SolverResult` |
+
+The compatibility policy is intentionally separate from strict validation:
+legacy APIs preserve `NaN` behavior, strict APIs expose `FinancialError.code`
+and `details`, and solver APIs expose convergence through
+`SolverResult.status`. Public array inputs are readonly and the library does
+not mutate caller-owned arrays or `Date` instances.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

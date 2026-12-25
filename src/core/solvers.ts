@@ -1,7 +1,9 @@
 import { Decimal, DecimalLike } from './decimal'
 
+/** Strategy for selecting a root when an equation has multiple solutions. */
 export type RootSelection = 'first' | 'lowest' | 'highest' | 'all'
 
+/** Solver tolerance, iteration and root-selection options. */
 export interface FunctionOptions {
 	readonly tolerance?: {
 		readonly absolute: DecimalLike
@@ -12,6 +14,7 @@ export interface FunctionOptions {
 	readonly rootSelection?: RootSelection
 }
 
+/** Structured result returned by strict and solver financial APIs. */
 export interface SolverResult {
 	readonly converged: boolean
 	readonly iterations: number

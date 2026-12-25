@@ -2,6 +2,7 @@ import { Decimal } from '../core/decimal'
 import { FinancialError } from '../core/errors'
 import { assertFiniteNumber } from '../core/validation'
 
+/** `0` selects end-of-period payments; `1` selects beginning-of-period payments. */
 export type DueDate = 0 | 1
 
 /**

@@ -28,7 +28,7 @@ import { CashFlow } from '../types'
  * const NPV_Excel = 13.43 // =NPV(0;range)
  * ```
  */
-export const npv = (cashFlow: CashFlow, rate: number = 0) => {
+export const npv = (cashFlow: CashFlow, rate: number = 0): number => {
 	if (
 		cashFlow.length === 0 ||
 		!Number.isFinite(rate) ||

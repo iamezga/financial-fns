@@ -27,4 +27,14 @@ describe('duration and fixed-income conformance', () => {
 		expect(modifiedDuration([0, 0], 0.05)).toBeNaN()
 		expect(convexity([0, 0], 0.05)).toBeNaN()
 	})
+
+	it('accepts frozen cash-flow arrays without mutation', () => {
+		const cashFlows = Object.freeze([5, 5, 105])
+		const snapshot = [...cashFlows]
+
+		expect(macaulayDuration(cashFlows, 0.05)).toBeGreaterThan(0)
+		expect(modifiedDuration(cashFlows, 0.05)).toBeGreaterThan(0)
+		expect(convexity(cashFlows, 0.05)).toBeGreaterThan(0)
+		expect(cashFlows).toEqual(snapshot)
+	})
 })

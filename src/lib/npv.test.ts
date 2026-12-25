@@ -3,6 +3,13 @@ import { irr } from './irr'
 import { npv } from './npv'
 
 describe('npv', () => {
+	it('accepts frozen cash flows without mutation', () => {
+		const cashFlow = Object.freeze([-100, 110])
+		const snapshot = [...cashFlow]
+
+		expect(npv(cashFlow, 0.1)).toBeTypeOf('number')
+		expect(cashFlow).toEqual(snapshot)
+	})
 	it('returns NaN for invalid domain values', () => {
 		expect(npv([], 0.1)).toBeNaN()
 		expect(npv([-1, Infinity], 0.1)).toBeNaN()

@@ -52,6 +52,14 @@ describe('loan functions', () => {
 		expect(mirr([-100, 0, 10], 0.1, 0.12)).toBeGreaterThan(-1)
 	})
 
+	it('accepts frozen MIRR cash flows without mutation', () => {
+		const cashFlows = Object.freeze([-100, 10, 10, 10])
+		const snapshot = [...cashFlows]
+
+		expect(mirr(cashFlows, 0.1, 0.12)).toBeTypeOf('number')
+		expect(cashFlows).toEqual(snapshot)
+	})
+
 	it('creates an amortization schedule and handles an invalid principal', () => {
 		const schedule = amortizationSchedule(0.005, 3, 300)
 		expect(schedule).toHaveLength(3)

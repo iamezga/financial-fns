@@ -3,6 +3,18 @@ import { xirr } from './xirr'
 import { xnpv } from './xnpv'
 
 describe('xnpv', () => {
+	it('accepts frozen cash flows and dates without mutation', () => {
+		const cashFlow = Object.freeze([-100, 110])
+		const dates = Object.freeze([
+			new Date('2024-01-01T00:00:00Z'),
+			new Date('2025-01-01T00:00:00Z'),
+		])
+		const dateTimes = dates.map(date => date.getTime())
+
+		expect(xnpv(cashFlow, dates, 0.1)).toBeTypeOf('number')
+		expect(cashFlow).toEqual([-100, 110])
+		expect(dates.map(date => date.getTime())).toEqual(dateTimes)
+	})
 	it('returns NaN for invalid domain values', () => {
 		expect(xnpv([], [])).toBeNaN()
 		expect(xnpv([-1, 2], [new Date('2024-01-01')])).toBeNaN()

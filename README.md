@@ -498,7 +498,9 @@ The compatibility policy is intentionally separate from strict validation:
 legacy APIs preserve `NaN` behavior, strict APIs expose `FinancialError.code`
 and `details`, and solver APIs expose convergence through
 `SolverResult.status`. Public array inputs are readonly and the library does
-not mutate caller-owned arrays or `Date` instances.
+not mutate caller-owned arrays or `Date` instances. Callers may pass mutable
+arrays and `Date` instances normally; the readonly declarations are type-level
+compatibility guarantees, and date helpers copy dates before normalization.
 
 ### Legacy and strict contracts
 

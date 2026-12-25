@@ -1,5 +1,6 @@
 import { Decimal } from '../core/decimal'
 import { CashFlow } from '../types'
+import { assertCashFlow, assertRateAboveMinusOne } from '../core/validation'
 
 /**
  * ### Net Present Value (NPV)
@@ -29,12 +30,10 @@ import { CashFlow } from '../types'
  * ```
  */
 export const npv = (cashFlow: CashFlow, rate: number = 0): number => {
-	if (
-		cashFlow.length === 0 ||
-		!Number.isFinite(rate) ||
-		rate <= -1 ||
-		cashFlow.some(value => !Number.isFinite(value))
-	) {
+	try {
+		assertCashFlow(cashFlow)
+		assertRateAboveMinusOne(rate, 'rate')
+	} catch {
 		return NaN
 	}
 	let result = new Decimal(cashFlow[0])

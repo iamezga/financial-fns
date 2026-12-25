@@ -1,7 +1,11 @@
 import { Decimal } from '../core/decimal'
 import { FinancialError } from '../core/errors'
 import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
-import { assertFiniteNumber } from '../core/validation'
+import {
+	assertFiniteNumber,
+	assertPositiveInteger,
+	assertRateAboveMinusOne,
+} from '../core/validation'
 
 /**
  * ### RATE - Annual Rate
@@ -66,23 +70,11 @@ export const rateStrict = (
 	guess: number = 0.1,
 	options: FunctionOptions = {},
 ): SolverResult => {
-	assertFiniteNumber(nPeriods, 'INVALID_PERIOD', 'nPeriods')
-	if (!Number.isInteger(nPeriods) || nPeriods < 1) {
-		throw new FinancialError(
-			'INVALID_PERIOD',
-			'nPeriods must be a positive integer',
-		)
-	}
+	assertPositiveInteger(nPeriods, 'nPeriods')
 	assertFiniteNumber(payment, 'INVALID_NUMBER', 'payment')
 	assertFiniteNumber(presentValue, 'INVALID_NUMBER', 'presentValue')
 	assertFiniteNumber(futureValue, 'INVALID_NUMBER', 'futureValue')
-	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
-	if (guess <= -1) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'RATE guess must be greater than -1',
-		)
-	}
+	assertRateAboveMinusOne(guess, 'guess')
 	if (dueDateType !== 0 && dueDateType !== 1) {
 		throw new FinancialError('INVALID_NUMBER', 'dueDateType must be 0 or 1')
 	}

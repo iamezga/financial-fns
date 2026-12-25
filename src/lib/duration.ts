@@ -1,6 +1,9 @@
 import { Decimal } from '../core/decimal'
-import { assertCashFlow } from '../core/validation'
-import { FinancialError } from '../core/errors'
+import {
+	assertCashFlow,
+	assertPositiveInteger,
+	assertRateAboveMinusOne,
+} from '../core/validation'
 
 const assertDurationArguments = (
 	cashFlows: readonly number[],
@@ -8,18 +11,8 @@ const assertDurationArguments = (
 	frequency: number,
 ): void => {
 	assertCashFlow(cashFlows)
-	if (
-		!Number.isFinite(yieldRate) ||
-		yieldRate <= -1 ||
-		!Number.isInteger(frequency) ||
-		frequency < 1
-	) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'yieldRate must be greater than -1 and frequency a positive integer',
-			{ yieldRate, frequency },
-		)
-	}
+	assertRateAboveMinusOne(yieldRate, 'yieldRate')
+	assertPositiveInteger(frequency, 'frequency')
 }
 
 const presentValueAndWeights = (

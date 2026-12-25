@@ -3,6 +3,13 @@ import { xirr } from './xirr'
 import { xnpv } from './xnpv'
 
 describe('xnpv', () => {
+	it('uses the shared finite and ascending-date policy', () => {
+		const first = new Date('2024-01-01')
+		expect(xnpv([-1, 2], [first, new Date('2024-02-01')], -1)).toBeNaN()
+		expect(xnpv([-1, 2], [first, new Date('invalid')], 0.1)).toBeNaN()
+		expect(xnpv([-1, 2], [first, first], 0.1)).toBeNaN()
+		expect(xnpv([-1, 2], [new Date('2024-02-01'), first], 0.1)).toBeNaN()
+	})
 	it('accepts frozen cash flows and dates without mutation', () => {
 		const cashFlow = Object.freeze([-100, 110])
 		const dates = Object.freeze([

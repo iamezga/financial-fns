@@ -3,6 +3,12 @@ import { irr } from './irr'
 import { npv } from './npv'
 
 describe('npv', () => {
+	it('uses the shared finite-domain policy', () => {
+		expect(npv([-1, 2], -1)).toBeNaN()
+		expect(npv([-1, 2], Infinity)).toBeNaN()
+		expect(npv([-1, Infinity], 0.1)).toBeNaN()
+		expect(npv([], 0.1)).toBeNaN()
+	})
 	it('accepts frozen cash flows without mutation', () => {
 		const cashFlow = Object.freeze([-100, 110])
 		const snapshot = [...cashFlow]

@@ -1,7 +1,7 @@
 import { Decimal } from '../core/decimal'
 import { FinancialError } from '../core/errors'
 import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
-import { assertCashFlow, assertFiniteNumber } from '../core/validation'
+import { assertCashFlow, assertRateAboveMinusOne } from '../core/validation'
 import { CashFlow } from '../types'
 
 /**
@@ -49,14 +49,7 @@ export const irrStrict = (
 			{ length: cashFlow.length },
 		)
 	}
-	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
-	if (guess <= -1) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'IRR guess must be greater than -1',
-			{ guess },
-		)
-	}
+	assertRateAboveMinusOne(guess, 'guess')
 	if (
 		!cashFlow.some(value => value < 0) ||
 		!cashFlow.some(value => value > 0)

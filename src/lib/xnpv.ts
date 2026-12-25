@@ -2,6 +2,11 @@ import { Decimal } from '../core/decimal'
 import { CashFlow } from '../types'
 import { NATURAL_YEAR_IN_DAYS } from './constants'
 import { dayCountByDate } from './dayCountByDate'
+import {
+	assertCashFlow,
+	assertAscendingDates,
+	assertRateAboveMinusOne,
+} from '../core/validation'
 
 /**
  * ### Net Present Value (NPV) Schedule for a schedule of cash flows
@@ -36,25 +41,15 @@ export const xnpv = (
 	dates: readonly Date[],
 	rate: number = 0,
 ): number => {
-	if (
-		cashFlow.length === 0 ||
-		cashFlow.length !== dates.length ||
-		!Number.isFinite(rate) ||
-		rate <= -1 ||
-		cashFlow.some(value => !Number.isFinite(value)) ||
-		dates.some(
-			date => !(date instanceof Date) || !Number.isFinite(date.getTime()),
-		)
-	) {
+	try {
+		assertCashFlow(cashFlow)
+		if (cashFlow.length !== dates.length) {
+			return NaN
+		}
+		assertAscendingDates(dates)
+		assertRateAboveMinusOne(rate, 'rate')
+	} catch {
 		return NaN
-	}
-	for (let index = 1; index < dates.length; index += 1) {
-		if (dates[index].getTime() < dates[index - 1].getTime()) {
-			return NaN
-		}
-		if (dates[index].getTime() === dates[index - 1].getTime()) {
-			return NaN
-		}
 	}
 	let result = new Decimal(cashFlow[0])
 

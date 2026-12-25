@@ -4,7 +4,7 @@ import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
 import {
 	assertAscendingDates,
 	assertCashFlow,
-	assertFiniteNumber,
+	assertRateAboveMinusOne,
 } from '../core/validation'
 import { CashFlow } from '../types'
 import { NATURAL_YEAR_IN_DAYS } from './constants'
@@ -64,13 +64,7 @@ export const xirrStrict = (
 		)
 	}
 	assertAscendingDates(dates)
-	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
-	if (guess <= -1) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'XIRR guess must be greater than -1',
-		)
-	}
+	assertRateAboveMinusOne(guess, 'guess')
 	if (
 		!cashFlow.some(value => value < 0) ||
 		!cashFlow.some(value => value > 0)

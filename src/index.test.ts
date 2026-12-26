@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as financialFns from './index'
+import publicApiConformance from '../tests/conformance/v1/public-api.json'
 
 describe('1.0 public API', () => {
 	it('preserves the frozen root export surface', () => {
@@ -92,5 +93,40 @@ describe('1.0 public API', () => {
 		const irrResult = financialFns.irrStrict([-112, 44.05, 41.81, 39.57])
 		expect(irrResult.status).toBe('converged')
 		expect(irrResult.converged).toBe(true)
+	})
+
+	it('matches public NPV, XNPV and annuity conformance vectors', () => {
+		const vector = publicApiConformance.vectors
+		expect(
+			financialFns.npv(
+				vector['npv-period-zero'].cashFlows,
+				vector['npv-period-zero'].rate,
+				{ convention: 'period-zero' },
+			),
+		).toBeCloseTo(vector['npv-period-zero'].expected, 12)
+		expect(
+			financialFns.npv(
+				vector['npv-period-one'].cashFlows,
+				vector['npv-period-one'].rate,
+				{ convention: 'period-one' },
+			),
+		).toBeCloseTo(vector['npv-period-one'].expected, 12)
+
+		const xnpvVector = vector['xnpv-actual-365']
+		expect(
+			financialFns.xnpv(
+				xnpvVector.cashFlows,
+				xnpvVector.dates.map(date => new Date(`${date}T00:00:00Z`)),
+				xnpvVector.rate,
+			),
+		).toBeCloseTo(xnpvVector.expected, 12)
+
+		const annuity = vector['annuity-zero-rate']
+		expect(
+			financialFns.pmt(annuity.rate, annuity.periods, annuity.pv),
+		).toBeCloseTo(annuity.expectedPayment)
+		expect(
+			financialFns.pv(annuity.rate, annuity.periods, annuity.pmt),
+		).toBeCloseTo(annuity.expectedPresentValue)
 	})
 })

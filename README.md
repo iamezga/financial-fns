@@ -261,6 +261,12 @@ vdb(
 
 Period, life and range arguments are validated. Invalid inputs return `NaN` in the
 compatibility API.
+SLN returns `(cost - salvage) / life`. SYD uses one-based periods and
+`(life - period + 1) / (life * (life + 1) / 2)`. DB applies a fixed rounded
+declining-balance rate with first-year month proration and never falls below
+salvage. DDB caps each period at `balance - salvage`. VDB uses zero-based,
+inclusive ranges and can switch to straight-line unless `noSwitch` is `true`.
+Units-of-production depreciation remains outside this phase.
 
 ### Duration and convexity
 

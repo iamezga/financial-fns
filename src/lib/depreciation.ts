@@ -39,6 +39,8 @@ const assertPeriod = (period: number, life: number): void => {
 
 /**
  * Calculates straight-line depreciation for one period.
+ * Formula: `(cost - salvage) / life`, with one equal charge for every period.
+ * The depreciable base can never exceed `cost - salvage`.
  * @param cost Initial asset cost.
  * @param salvage Value remaining after the asset's useful life.
  * @param life Positive useful life in periods.
@@ -55,6 +57,8 @@ export const sln = (cost: number, salvage: number, life: number): number => {
 
 /**
  * Calculates sum-of-years-digits depreciation for a period.
+ * Formula: `(cost - salvage) * (life - period + 1) /
+ * (life * (life + 1) / 2)`. Periods are one-based.
  * @param cost Initial asset cost.
  * @param salvage Value remaining after the useful life.
  * @param life Positive useful life in periods.
@@ -82,6 +86,9 @@ export const syd = (
 
 /**
  * Calculates fixed-depreciation declining-balance depreciation for a period.
+ * The periodic rate is the fixed 3-decimal balance rate derived from
+ * `1 - (salvage/cost)^(1/life)`. The first period is prorated by `month / 12`;
+ * later periods do not exceed the remaining depreciable base.
  * @param cost Initial asset cost.
  * @param salvage Value remaining after the useful life.
  * @param life Positive useful life in periods.
@@ -134,6 +141,8 @@ export const db = (
 
 /**
  * Calculates double-declining-balance depreciation for a period.
+ * Formula: `balance * factor / life`, capped at `balance - salvage`.
+ * Periods are one-based and the balance never falls below salvage.
  * @param cost Initial asset cost.
  * @param salvage Value remaining after the useful life.
  * @param life Positive useful life in periods.
@@ -175,6 +184,9 @@ export const ddb = (
 
 /**
  * Calculates variable-declining-balance depreciation across a period range.
+ * `startPeriod` and `endPeriod` are zero-based and inclusive. The default
+ * switch can replace declining-balance depreciation with straight-line when
+ * that straight-line charge is larger; `noSwitch = true` disables that switch.
  * @param cost Initial asset cost.
  * @param salvage Value remaining after the useful life.
  * @param life Positive useful life in periods.

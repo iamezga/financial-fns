@@ -91,6 +91,13 @@ export type {
 	FinancialCalendarWeekday,
 } from './calendars'
 export {
+	formatMoney,
+	formatMoneyStrict,
+	quantizeStrict,
+	roundStrict,
+} from './money'
+export type { MoneyFormatOptions, QuantizeOptions, RoundingMode } from './money'
+export {
 	cashFlowsEqual,
 	cashFlowsEqualStrict,
 	cashFlowSignChanges,

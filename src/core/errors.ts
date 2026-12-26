@@ -10,6 +10,11 @@ export type FinancialErrorCode =
 	| 'NO_ROOT'
 	| 'MULTIPLE_ROOTS'
 	| 'MAX_ITERATIONS'
+	| 'INVALID_LOCALE'
+	| 'INVALID_CURRENCY'
+	| 'INVALID_SCALE'
+	| 'INVALID_ROUNDING_MODE'
+	| 'INVALID_OPTION'
 
 /**
  * Structured error thrown for invalid financial domains and solver states.

@@ -284,6 +284,26 @@ zero-based UTC weekdays, `holidays` accepts explicit immutable UTC dates, and
 `endOfMonth` enables month-end due-date behavior. Duplicate holidays are
 invalid.
 
+### Exact decimal and money formatting
+
+```ts
+quantizeStrict(value, scale, (options = {}))
+roundStrict(value, (places = 2), (options = {}))
+formatMoney(value, (options = {}))
+formatMoneyStrict(value, (options = {}))
+```
+
+`RoundingMode` supports `ceil`, `floor`, `expand`, `trunc`, `halfCeil`,
+`halfFloor`, `halfExpand` and `halfEven`. The existing `round()` compatibility
+API remains half-up and can be replaced by `halfExpand` semantics in strict
+APIs. Scale is an integer from `0` through `20`; `preserve` retains the input
+decimal scale and `currency` resolves minor units through `Intl`.
+
+`Intl` controls locale presentation only. Exact decimal rounding is performed
+before formatting and does not change under a locale. Legacy formatting returns
+`NaN` as a string sentinel for invalid inputs; strict APIs throw
+`FinancialError`.
+
 ### Duration and convexity
 
 ```ts

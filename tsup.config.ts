@@ -9,7 +9,7 @@ export default defineConfig({
 	sourcemap: true,
 	clean: true,
 	splitting: false,
-	sourcemapExcludeSources: false,
+	minify: true,
 	outExtension({ format }) {
 		return {
 			js: format === 'esm' ? '.mjs' : '.cjs',

@@ -35,3 +35,20 @@ export type { AmortizationPayment } from './amortizationSchedule'
 export type { DueDate } from './annuity'
 export { sln, syd, db, ddb, vdb } from './depreciation'
 export { macaulayDuration, modifiedDuration, convexity } from './duration'
+export {
+	bondAccruedInterest,
+	bondAccruedInterestStrict,
+	bondCleanPrice,
+	bondCleanPriceStrict,
+	bondDirtyPrice,
+	bondDirtyPriceStrict,
+	bondYtm,
+	bondYtmStrict,
+} from './bonds'
+export type {
+	BondAccruedInterestOptions,
+	BondCouponFrequency,
+	BondOptions,
+	BondPriceOptions,
+	BondYieldConvention,
+} from './bonds'

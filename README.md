@@ -273,6 +273,28 @@ convexity(cashFlows, yieldRate, (frequency = 1))
 Cash flows are assumed to occur at periods `1` through `n`. Fixed-income reference
 vectors are maintained in `tests/conformance/v1/fixed-income.json`.
 
+### Bond prices and yield
+
+```ts
+bondAccruedInterest(settlement, maturity, couponRate, couponFrequency, options?)
+bondDirtyPrice(settlement, maturity, couponRate, couponFrequency, yieldRate, options?)
+bondCleanPrice(settlement, maturity, couponRate, couponFrequency, yieldRate, options?)
+bondYtm(settlement, maturity, couponRate, couponFrequency, price, options?)
+bondAccruedInterestStrict(settlement, maturity, couponRate, couponFrequency, options?)
+bondDirtyPriceStrict(settlement, maturity, couponRate, couponFrequency, yieldRate, options?)
+bondCleanPriceStrict(settlement, maturity, couponRate, couponFrequency, yieldRate, options?)
+bondYtmStrict(settlement, maturity, couponRate, couponFrequency, price, options?, solverOptions?)
+```
+
+Bond coupon rates are annual decimal rates: `0.05` represents 5%. Coupon
+frequency is `1`, `2`, `4` or `12` coupons per year. The default redemption
+value and price scale are `100`. Dirty prices include accrued interest; clean
+prices exclude it. `yieldConvention: 'nominal'` converts the annual nominal
+yield to a periodic yield, while `'periodic'` treats `yieldRate` directly as the
+periodic yield. Day-count, end-of-month and UTC settlement conventions are
+explicit options. Legacy bond APIs return `NaN` for invalid inputs; strict APIs
+throw `FinancialError`, and YTM strict APIs return `SolverResult`.
+
 ## NPER
 
 Calculate number of periods

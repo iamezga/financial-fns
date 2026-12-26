@@ -52,3 +52,15 @@ export type {
 	BondPriceOptions,
 	BondYieldConvention,
 } from './bonds'
+export {
+	treasuryBillDiscountRate,
+	treasuryBillDiscountRateStrict,
+	treasuryBillInvestmentYield,
+	treasuryBillInvestmentYieldStrict,
+	treasuryBillMoneyMarketYield,
+	treasuryBillMoneyMarketYieldStrict,
+} from './treasuryBills'
+export type {
+	TreasuryBillOptions,
+	TreasuryBillYearBasis,
+} from './treasuryBills'

@@ -295,6 +295,23 @@ periodic yield. Day-count, end-of-month and UTC settlement conventions are
 explicit options. Legacy bond APIs return `NaN` for invalid inputs; strict APIs
 throw `FinancialError`, and YTM strict APIs return `SolverResult`.
 
+### Treasury bills and money-market yields
+
+```ts
+treasuryBillDiscountRate(settlement, maturity, price, options)
+treasuryBillInvestmentYield(settlement, maturity, price, options)
+treasuryBillMoneyMarketYield(settlement, maturity, price, options)
+treasuryBillDiscountRateStrict(settlement, maturity, price, options)
+treasuryBillInvestmentYieldStrict(settlement, maturity, price, options)
+treasuryBillMoneyMarketYieldStrict(settlement, maturity, price, options)
+```
+
+Treasury-bill calculations use actual elapsed UTC days. `yearBasis` must be
+explicitly `360` or `365`; `redemptionValue` defaults to `100`. The discount
+rate uses redemption as the denominator, the investment yield uses price, and
+the money-market yield uses price with a 360-day denominator. The legacy APIs
+return `NaN` for invalid inputs; strict APIs throw `FinancialError`.
+
 ## NPER
 
 Calculate number of periods

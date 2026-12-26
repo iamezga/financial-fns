@@ -256,9 +256,6 @@ export class Decimal {
 		if (this.isZero()) {
 			return exponentDecimal.isZero() ? new Decimal(1) : new Decimal(0)
 		}
-		if (this.isNegative()) {
-			return new Decimal('NaN')
-		}
 		if (exponentDecimal.isInteger()) {
 			const integerExponent = Number(exponentDecimal.toString())
 			if (!Number.isSafeInteger(integerExponent)) {
@@ -284,6 +281,9 @@ export class Decimal {
 			return result
 		}
 
+		if (this.isNegative()) {
+			return new Decimal('NaN')
+		}
 		return this.naturalLogarithm().mul(exponentDecimal).exp()
 	}
 

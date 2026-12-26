@@ -502,6 +502,14 @@ not mutate caller-owned arrays or `Date` instances. Callers may pass mutable
 arrays and `Date` instances normally; the readonly declarations are type-level
 compatibility guarantees, and date helpers copy dates before normalization.
 
+Solver-core stress contracts preserve the 1.x fixed scan domain
+`[-0.999999, 10]` with 32 scan intervals. The default per-bracket limit is 50
+iterations. Absolute tolerance is a residual magnitude and relative tolerance
+is multiplied by bracket scale; both default to `1e-10`. Non-positive or unsafe
+`maxIterations` values preserve the existing 50-iteration compatibility
+fallback. These values are tuning and error budgets, not guarantees that every
+discontinuous or repeated-root function has a sign-changing solution.
+
 ### Legacy and strict contracts
 
 | Situation                         | Legacy API behavior                    | Strict IRR/XIRR/RATE behavior                                          |

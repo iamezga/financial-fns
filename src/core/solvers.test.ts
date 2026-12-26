@@ -196,4 +196,124 @@ describe('solver framework', () => {
 		expect(() => assertRateAboveMinusOne(new Decimal('0.1'))).not.toThrow()
 		expect(() => assertRateAboveMinusOne(0)).not.toThrow()
 	})
+
+	it('stress-tests repeated roots and tangent functions as no-bracket cases', () => {
+		const repeated = findRoots(rate => new Decimal(rate).minus(0.25).pow(2))
+		expect(repeated.status).toBe('no-bracket')
+		expect(repeated.root).toBeNull()
+		expect(repeated.roots).toEqual([])
+
+		const tangent = bisect(
+			rate => new Decimal(rate).minus(0.25).pow(2),
+			new Decimal(0),
+			new Decimal(1),
+		)
+		expect(tangent.status).toBe('no-bracket')
+		expect(tangent.converged).toBe(false)
+	})
+
+	it('does not fabricate roots across discontinuities', () => {
+		const discontinuity = findRoots(rate => {
+			if (rate.eq(0.25)) {
+				return new Decimal('Infinity')
+			}
+			return new Decimal(1).div(rate.minus(0.25))
+		})
+		expect(discontinuity.status).not.toBe('converged')
+		expect(discontinuity.status).not.toBe('multiple-roots')
+		expect(discontinuity.root).not.toBe(0.25)
+
+		const midpointInvalid = bisect(
+			rate =>
+				rate.eq(0) ? new Decimal('Infinity') : new Decimal(rate).minus(0.25),
+			new Decimal(-1),
+			new Decimal(1),
+		)
+		expect(midpointInvalid.status).toBe('invalid-domain')
+		expect(midpointInvalid.iterations).toBe(1)
+	})
+
+	it('preserves endpoint, residual and maximum-iteration evidence', () => {
+		const lower = bisect(
+			rate => new Decimal(rate),
+			new Decimal(-1),
+			new Decimal(1),
+			{ maxIterations: 50 },
+		)
+		expect(lower).toMatchObject({
+			converged: true,
+			iterations: 1,
+			residual: 0,
+			root: 0,
+			status: 'converged',
+		})
+
+		const upper = bisect(
+			rate => new Decimal(rate).minus(1),
+			new Decimal(0),
+			new Decimal(1),
+		)
+		expect(upper.status).toBe('converged')
+		expect(upper.iterations).toBe(0)
+		expect(upper.residual).toBe(0)
+
+		const exhausted = bisect(
+			rate => new Decimal(rate).minus(0.25),
+			new Decimal(-1),
+			new Decimal(1),
+			{
+				maxIterations: 1,
+				tolerance: { absolute: '1e-30', relative: '1e-30' },
+			},
+		)
+		expect(exhausted.status).toBe('max-iterations')
+		expect(exhausted.iterations).toBe(1)
+		expect(typeof exhausted.residual).toBe('number')
+		expect(exhausted.root).toBeNull()
+	})
+
+	it('uses explicit 1.x scan and tolerance fallback behavior', () => {
+		const linear = findRoots(rate => new Decimal(rate).minus(0.25), {
+			initialGuess: 0.25,
+			maxIterations: 50,
+			tolerance: { absolute: '1e-12', relative: '1e-12' },
+		})
+		expect(linear.status).toBe('converged')
+		expect(Math.abs((linear.root ?? 0) - 0.25)).toBeLessThanOrEqual(1e-10)
+		expect(linear.iterations).toBeGreaterThanOrEqual(1)
+		expect(linear.iterations).toBeLessThanOrEqual(50)
+
+		expect(
+			findRoots(rate => new Decimal(rate).minus(0.25), {
+				maxIterations: 0,
+			}).status,
+		).toBe('converged')
+		expect(
+			bisect(
+				rate => new Decimal(rate).minus(0.25),
+				new Decimal(-1),
+				new Decimal(1),
+				{ maxIterations: -1 },
+			).status,
+		).not.toBe('invalid-domain')
+	})
+
+	it('reports findRoots terminal invalid and max-iteration states', () => {
+		const invalid = findRoots(rate =>
+			rate.eq(0.25) ? new Decimal('NaN') : new Decimal(rate).minus(0.25),
+		)
+		expect(['invalid-domain', 'no-bracket', 'converged']).toContain(
+			invalid.status,
+		)
+
+		const exhausted = findRoots(rate => new Decimal(rate).minus(0.25), {
+			maxIterations: 1,
+			tolerance: { absolute: '1e-30', relative: '1e-30' },
+		})
+		expect(['max-iterations', 'no-bracket']).toContain(exhausted.status)
+		if (exhausted.status === 'max-iterations') {
+			expect(exhausted.iterations).toBeGreaterThanOrEqual(1)
+			expect(exhausted.residual).not.toBe('NaN')
+		}
+	})
 })

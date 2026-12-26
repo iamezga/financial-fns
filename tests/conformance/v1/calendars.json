@@ -1,0 +1,19 @@
+{
+	"source": "Internal conformance vectors for UTC calendar arithmetic",
+	"conventions": {
+		"timezone": "UTC",
+		"weekends": "Saturday and Sunday by default",
+		"holidays": "caller-provided UTC dates",
+		"months": "preserve day or use month-end",
+		"businessDays": "skip weekends and holidays"
+	},
+	"vectors": [
+		{
+			"from": "2024-05-24",
+			"holiday": "2024-05-24",
+			"nextBusinessDay": "2024-05-27",
+			"monthStart": "2024-01-31",
+			"monthEnd": "2024-02-29"
+		}
+	]
+}

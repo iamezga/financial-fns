@@ -268,6 +268,22 @@ salvage. DDB caps each period at `balance - salvage`. VDB uses zero-based,
 inclusive ranges and can switch to straight-line unless `noSwitch` is `true`.
 Units-of-production depreciation remains outside this phase.
 
+### UTC calendar helpers
+
+```ts
+isCalendarBusinessDay(date, options?)
+addCalendarBusinessDays(date, businessDays, options?)
+addCalendarMonths(date, months, options?)
+addCalendarYears(date, years, options?)
+```
+
+Strict variants use the `Strict` suffix and throw `FinancialError`. Calendar
+dates are copied and normalized to UTC midnight; caller-owned `Date` instances
+are never mutated. `timezone` is restricted to `UTC`. `weekends` accepts
+zero-based UTC weekdays, `holidays` accepts explicit immutable UTC dates, and
+`endOfMonth` enables month-end due-date behavior. Duplicate holidays are
+invalid.
+
 ### Duration and convexity
 
 ```ts

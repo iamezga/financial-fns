@@ -76,6 +76,21 @@ export {
 } from './loans'
 export type { LoanTotals } from './loans'
 export {
+	isCalendarBusinessDay,
+	isCalendarBusinessDayStrict,
+	addCalendarMonths,
+	addCalendarMonthsStrict,
+	addCalendarYears,
+	addCalendarYearsStrict,
+	addCalendarBusinessDays,
+	addCalendarBusinessDaysStrict,
+} from './calendars'
+export type {
+	FinancialCalendarOptions,
+	FinancialCalendarTimezone,
+	FinancialCalendarWeekday,
+} from './calendars'
+export {
 	cashFlowsEqual,
 	cashFlowsEqualStrict,
 	cashFlowSignChanges,

@@ -1,0 +1,30 @@
+{
+	"source": "Named day-count convention vectors",
+	"conventions": {
+		"actual/365-fixed": "elapsed UTC calendar days divided by 365",
+		"actual/360": "elapsed UTC calendar days divided by 360",
+		"actual/actual-isda": "elapsed time split by calendar year with 365/366 denominators",
+		"30/360-us": "US/NASD end-of-month adjustments",
+		"30/360-eu": "European basis with both day values adjusted to 30",
+		"30e/360": "Eurobond basis with both day values adjusted to 30"
+	},
+	"vectors": [
+		{
+			"from": "2024-01-01",
+			"to": "2024-07-01",
+			"actual/365-fixed": 0.4986301369863014,
+			"actual/360": 0.5055555555555555,
+			"actual/actual-isda": 0.4972677595628415,
+			"30/360-us": 0.5,
+			"30/360-eu": 0.5,
+			"30e/360": 0.5
+		},
+		{
+			"from": "2024-04-30",
+			"to": "2024-07-31",
+			"30/360-us": 0.25,
+			"30/360-eu": 0.25,
+			"30e/360": 0.25
+		}
+	]
+}

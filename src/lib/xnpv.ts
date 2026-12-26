@@ -1,13 +1,12 @@
 import { Decimal } from '../core/decimal'
 import { CashFlow } from '../types'
-import { NATURAL_YEAR_IN_DAYS } from './constants'
-import { dayCountByDate } from './dayCountByDate'
 import {
 	assertCashFlow,
 	assertAscendingDates,
 	assertRateAboveMinusOne,
 } from '../core/validation'
 import { FinancialError } from '../core/errors'
+import { DayCountOptions, dayCountFractionStrict } from './dayCountConvention'
 
 /**
  * ### Net Present Value (NPV) Schedule for a schedule of cash flows
@@ -43,6 +42,7 @@ export const xnpvStrict = (
 	cashFlow: CashFlow,
 	dates: readonly Date[],
 	rate: number = 0,
+	options: DayCountOptions = {},
 ): number => {
 	assertCashFlow(cashFlow)
 	if (cashFlow.length !== dates.length) {
@@ -58,7 +58,7 @@ export const xnpvStrict = (
 	let result = new Decimal(cashFlow[0])
 	const rateDecimal = new Decimal(rate).add(1)
 	for (let index = 1; index < cashFlow.length; index += 1) {
-		const period = dayCountByDate(dates[0], dates[index]) / NATURAL_YEAR_IN_DAYS
+		const period = dayCountFractionStrict(dates[0], dates[index], options)
 		const value = new Decimal(cashFlow[index])
 		result = result.add(value.div(rateDecimal.pow(period)))
 	}
@@ -80,9 +80,10 @@ export const xnpv = (
 	cashFlow: CashFlow,
 	dates: readonly Date[],
 	rate: number = 0,
+	options: DayCountOptions = {},
 ): number => {
 	try {
-		return xnpvStrict(cashFlow, dates, rate)
+		return xnpvStrict(cashFlow, dates, rate, options)
 	} catch {
 		return NaN
 	}

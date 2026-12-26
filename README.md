@@ -545,6 +545,35 @@ replace or reinterpret the default `period-zero` behavior.
 `FinancialError` for empty or mismatched cash flows, invalid rates, invalid
 dates, unsupported conventions or non-finite results.
 
+### Day-count conventions
+
+The 1.x compatibility APIs preserve `actual/365-fixed`:
+
+- `dayCountFraction(from, to)` defaults to `actual/365-fixed`.
+- `xnpv(cashFlow, dates, rate)` preserves the actual/365 compatibility basis.
+
+Established conventions are available explicitly:
+
+```ts
+dayCountFraction(from, to, { convention: 'actual/360' })
+dayCountFraction(from, to, { convention: 'actual/actual-isda' })
+dayCountFraction(from, to, { convention: '30/360-us' })
+dayCountFraction(from, to, { convention: '30/360-eu' })
+dayCountFraction(from, to, { convention: '30e/360' })
+
+xnpv(cashFlow, dates, rate, { convention: 'actual/360' })
+```
+
+Rules:
+
+- `30/360-us` follows US/NASD end-of-month and February adjustments.
+- `30/360-eu` adjusts both day values to 30.
+- `30e/360` adjusts both day values to 30 (Eurobond basis).
+- `actual/actual-isda` splits elapsed time across calendar years and uses
+  365 or 366 days according to whether each year is a leap year.
+- Invalid dates, descending date ranges and unsupported convention names return
+  `NaN` in legacy adapters and raise `FinancialError` in strict variants.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

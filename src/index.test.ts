@@ -23,6 +23,8 @@ describe('1.0 public API', () => {
 				'fvSchedule',
 				'getDaysByFrequency',
 				'getLastDateOfMonth',
+				'dayCountFraction',
+				'dayCountFractionStrict',
 				'ipmt',
 				'irr',
 				'irrStrict',

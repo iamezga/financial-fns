@@ -4,6 +4,22 @@ import { xnpv, xnpvStrict } from './xnpv'
 import { FinancialError } from '../core/errors'
 
 describe('xnpv', () => {
+	it('supports explicit additive day-count conventions', () => {
+		const dates = [
+			new Date('2024-01-01T00:00:00Z'),
+			new Date('2024-07-01T00:00:00Z'),
+		]
+		const actual365 = xnpv([-100, 100], dates, 0.1)
+		const actual360 = xnpv([-100, 100], dates, 0.1, {
+			convention: 'actual/360',
+		})
+		expect(actual360).not.toBe(actual365)
+		expect(
+			xnpvStrict([-100, 100], dates, 0.1, {
+				convention: '30/360-us',
+			}),
+		).toBeTypeOf('number')
+	})
 	it('supports strict structured XNPV validation', () => {
 		const dates = [new Date('2024-01-01'), new Date('2025-01-01')]
 		expect(xnpvStrict([-100, 110], dates, 0.1)).toBe(

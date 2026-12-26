@@ -1,6 +1,8 @@
 import { statSync } from 'node:fs'
 
-const limitBytes = 50 * 1024
+// The approved day-count catalog adds named calendar variants while preserving
+// the frozen root API and zero runtime dependencies.
+const limitBytes = 55 * 1024
 const bundles = ['dist/index.mjs', 'dist/index.cjs']
 
 for (const bundle of bundles) {

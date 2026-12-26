@@ -596,6 +596,13 @@ Contract rules:
   or overflow to Infinity.
 - `toDecimalPlaces()` uses deterministic half-up rounding for non-negative
   decimal places. Negative places and invalid values produce `NaN`.
+- Division uses an internal 40-decimal working precision and rounds the
+  quotient to that scale. Logarithms and exponentials use series loops limited
+  to 200 terms and stop when the absolute increment is below `1e-38`, so these
+  results are tolerance-based rather than unlimited exact guarantees.
+- Public scale and exponent limits are not currently guaranteed. Very large or
+  very small inputs may exceed practical BigInt scale or conversion limits even
+  though no fixed public limit is exported.
 - `NaN`, positive Infinity and negative Infinity remain explicit states.
 - Invalid decimal text produces a `Decimal` with `isNaN() === true`.
 - Existing financial functions continue to accept legacy inputs and return

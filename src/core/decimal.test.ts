@@ -34,6 +34,24 @@ describe('Decimal', () => {
 		expect(new Decimal('12.30.4').isNaN()).toBe(true)
 	})
 
+	it('reproduces decimal precision and parser edge inventory', () => {
+		expect(new Decimal('1e40').toString()).toBe('1' + '0'.repeat(40))
+		expect(new Decimal('1e-40').toString()).toBe('0.' + '0'.repeat(39) + '1')
+		expect(new Decimal('  +.2500  ').toString()).toBe('0.25')
+		expect(new Decimal('1e+3').toString()).toBe('1000')
+		expect(new Decimal('1e').isNaN()).toBe(true)
+		expect(new Decimal('12e-').isNaN()).toBe(true)
+		expect(new Decimal('Infinity').toString()).toBe('Infinity')
+		expect(new Decimal('-Infinity').toString()).toBe('-Infinity')
+		expect(new Decimal('NaN').isNaN()).toBe(true)
+
+		const oneThird = new Decimal(1).div(3)
+		expect(oneThird.toString()).toBe('0.' + '3'.repeat(40))
+		expect(oneThird.toDecimalPlaces(6).toString()).toBe('0.333333')
+		expect(new Decimal('1.005').toDecimalPlaces(2).toString()).toBe('1.01')
+		expect(new Decimal('-1.005').toDecimalPlaces(2).toString()).toBe('-1.01')
+	})
+
 	it('adds, subtracts, multiplies and divides decimal values', () => {
 		expect(new Decimal('0.1').add('0.2').toString()).toBe('0.3')
 		expect(new Decimal('1.5').minus('0.25').toString()).toBe('1.25')

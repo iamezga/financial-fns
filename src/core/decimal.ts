@@ -10,7 +10,23 @@ type DecimalState =
 	| { readonly kind: 'nan' }
 	| { readonly kind: 'infinite'; readonly negative: boolean }
 
-const PRECISION = 40
+/**
+ * Fixed decimal working precision used for division and transcendental state.
+ * It is an implementation budget, not a public unlimited-precision promise.
+ */
+const DECIMAL_WORKING_PRECISION = 40
+
+/**
+ * Maximum number of terms or odd divisors in the transcendental series loops.
+ * Unit: series terms/iterations.
+ */
+const TRANSCENDENTAL_SERIES_LIMIT = 200
+
+/**
+ * Increment threshold at which logarithmic and exponential series stop.
+ * Unit: absolute decimal magnitude.
+ */
+const TRANSCENDENTAL_CONVERGENCE_EXPONENT = DECIMAL_WORKING_PRECISION - 2
 
 const pow10 = (exponent: number): bigint => 10n ** BigInt(exponent)
 
@@ -218,7 +234,7 @@ export class Decimal {
 			scale: number
 		}
 		const scaleDifference = divisor.scale - numerator.scale
-		const quotientScale = PRECISION + scaleDifference
+		const quotientScale = DECIMAL_WORKING_PRECISION + scaleDifference
 		const coefficient =
 			quotientScale >= 0
 				? roundQuotient(
@@ -229,7 +245,7 @@ export class Decimal {
 						numerator.coefficient,
 						divisor.coefficient * pow10(-quotientScale),
 					)
-		return Decimal.fromFinite(coefficient, PRECISION)
+		return Decimal.fromFinite(coefficient, DECIMAL_WORKING_PRECISION)
 	}
 
 	pow(exponent: DecimalLike): Decimal {
@@ -312,7 +328,7 @@ export class Decimal {
 		const ySquared = y.mul(y)
 		let term = y
 		let sum = y
-		for (let divisor = 3; divisor < 200; divisor += 2) {
+		for (let divisor = 3; divisor < TRANSCENDENTAL_SERIES_LIMIT; divisor += 2) {
 			term = term.mul(ySquared)
 			const next = term.div(divisor)
 			const previous = sum
@@ -321,7 +337,7 @@ export class Decimal {
 				sum
 					.minus(previous)
 					.abs()
-					.lessThan(`1e-${PRECISION - 2}`)
+					.lessThan(`1e-${TRANSCENDENTAL_CONVERGENCE_EXPONENT}`)
 			) {
 				break
 			}
@@ -336,7 +352,7 @@ export class Decimal {
 		const ySquared = y.mul(y)
 		let term = y
 		let sum = y
-		for (let divisor = 3; divisor < 200; divisor += 2) {
+		for (let divisor = 3; divisor < TRANSCENDENTAL_SERIES_LIMIT; divisor += 2) {
 			term = term.mul(ySquared)
 			const previous = sum
 			sum = sum.add(term.div(divisor))
@@ -344,7 +360,7 @@ export class Decimal {
 				sum
 					.minus(previous)
 					.abs()
-					.lessThan(`1e-${PRECISION - 2}`)
+					.lessThan(`1e-${TRANSCENDENTAL_CONVERGENCE_EXPONENT}`)
 			) {
 				break
 			}
@@ -367,7 +383,7 @@ export class Decimal {
 
 		let term = new Decimal(1)
 		let sum = new Decimal(1)
-		for (let index = 1; index < 200; index += 1) {
+		for (let index = 1; index < TRANSCENDENTAL_SERIES_LIMIT; index += 1) {
 			term = term.mul(remainder).div(index)
 			const previous = sum
 			sum = sum.add(term)
@@ -375,7 +391,7 @@ export class Decimal {
 				sum
 					.minus(previous)
 					.abs()
-					.lessThan(`1e-${PRECISION - 2}`)
+					.lessThan(`1e-${TRANSCENDENTAL_CONVERGENCE_EXPONENT}`)
 			) {
 				break
 			}

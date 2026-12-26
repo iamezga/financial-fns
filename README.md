@@ -574,6 +574,34 @@ Rules:
 - Invalid dates, descending date ranges and unsupported convention names return
   `NaN` in legacy adapters and raise `FinancialError` in strict variants.
 
+## Exact decimal API
+
+The 1.x public API keeps JavaScript `number` as the compatibility return type.
+The additive `Decimal` export provides exact decimal parsing and deterministic
+arithmetic backed by integers:
+
+```ts
+import { Decimal } from 'financial-fns'
+
+const exact = new Decimal('0.1').add('0.2')
+console.log(exact.toString()) // '0.3'
+console.log(exact.toNumber()) // 0.3
+```
+
+Contract rules:
+
+- `DecimalLike` accepts string, number, bigint or another `Decimal`.
+- `toString()` is the canonical exact representation.
+- `toNumber()` is an explicit compatibility conversion and may lose precision
+  or overflow to Infinity.
+- `toDecimalPlaces()` uses deterministic half-up rounding for non-negative
+  decimal places. Negative places and invalid values produce `NaN`.
+- `NaN`, positive Infinity and negative Infinity remain explicit states.
+- Invalid decimal text produces a `Decimal` with `isNaN() === true`.
+- Existing financial functions continue to accept legacy inputs and return
+  `number` or `NaN`; they are not silently redefined by `Decimal`.
+- The exact API is additive and does not change existing 1.x declarations.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

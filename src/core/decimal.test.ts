@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { Decimal } from './decimal'
 
 describe('Decimal', () => {
+	it('provides exact string and explicit number conversion contracts', () => {
+		const exact = new Decimal('0.1').add('0.2')
+		expect(exact.toString()).toBe('0.3')
+		expect(exact.toNumber()).toBe(0.3)
+		expect(new Decimal('1e100').toString()).toBe('1' + '0'.repeat(100))
+		expect(new Decimal('1e100').toNumber()).toBe(1e100)
+	})
 	it('handles non-finite operands', () => {
 		expect(new Decimal('-Infinity').add(1).toString()).toBe('-Infinity')
 		expect(new Decimal('+Infinity').add(1).toString()).toBe('Infinity')

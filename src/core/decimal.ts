@@ -103,6 +103,15 @@ const roundQuotient = (numerator: bigint, denominator: bigint): bigint => {
 /**
  * Internal arbitrary-precision decimal implementation backed by integers.
  * Supports exact parsing and deterministic financial arithmetic.
+ *
+ * Public exact-number consumers should use `DecimalLike` inputs and keep
+ * `toString()` as the canonical exact representation. `toNumber()` is an
+ * explicit compatibility conversion and may lose precision or overflow.
+ * @param value Exact string, number, bigint or Decimal input.
+ * @example
+ * ```ts
+ * new Decimal('0.1').add('0.2').toString() // '0.3'
+ * ```
  */
 export class Decimal {
 	readonly state: DecimalState

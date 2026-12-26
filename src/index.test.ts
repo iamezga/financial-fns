@@ -11,6 +11,7 @@ describe('1.0 public API', () => {
 				'FINANCIAL_YEAR_IN_WEEKS',
 				'FREQUENCIES',
 				'FinancialError',
+				'Decimal',
 				'NATURAL_YEAR_IN_DAYS',
 				'amortizationSchedule',
 				'convexity',

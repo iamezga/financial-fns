@@ -609,6 +609,17 @@ Contract rules:
   `number` or `NaN`; they are not silently redefined by `Decimal`.
 - The exact API is additive and does not change existing 1.x declarations.
 
+## Numerical benchmarks
+
+Run `npm run benchmark` after building the package. The script reports Node.js,
+platform and architecture metadata, existing financial operation timings, and
+focused `Decimal` cases for small values, large coefficients, very small
+values, repeated scale growth and transcendental operations.
+
+Benchmark results are observations for the reported environment. They are not
+performance guarantees or thresholds. Compare repeated runs on the same Node.js
+version and architecture before attributing a change to implementation work.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

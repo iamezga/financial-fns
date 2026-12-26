@@ -530,6 +530,18 @@ non-converged domain. The strict variants do not return `NaN`; they throw
 `FinancialError` for invalid domains and expose convergence through
 `SolverResult.status`.
 
+#### Solver API policy
+
+- **1.x preferred for backward compatibility:** `irr`, `xirr` and `rate`
+  remain the legacy `number`/`NaN` adapters.
+- **1.x additive strict APIs:** `irrStrict`, `xirrStrict` and `rateStrict`
+  remain separate `SolverResult` APIs. They do not replace legacy exports.
+- **Future 2.0 migration:** strict APIs may become preferred only through a
+  separately approved migration that documents deprecation, export and formula
+  boundaries.
+- No 2.0 replacement, legacy export removal or deprecation is implemented in
+  the 1.x branch.
+
 ### NPV and XNPV cash-flow conventions
 
 The 1.x compatibility APIs preserve existing behavior:

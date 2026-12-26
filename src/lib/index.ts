@@ -75,3 +75,18 @@ export {
 	loanBalloonPaymentStrict,
 } from './loans'
 export type { LoanTotals } from './loans'
+export {
+	cashFlowsEqual,
+	cashFlowsEqualStrict,
+	cashFlowSignChanges,
+	cashFlowSignChangesStrict,
+	cumulativeCashFlows,
+	cumulativeCashFlowsStrict,
+	discountedCashFlowSummary,
+	discountedCashFlowSummaryStrict,
+} from './cashFlows'
+export type {
+	CashFlowTolerance,
+	DiscountedCashFlowSummary,
+	DiscountedCashFlowSummaryOptions,
+} from './cashFlows'

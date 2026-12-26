@@ -327,6 +327,24 @@ The strict variants add `Strict` to each function name and throw
 payments. `futureValue` is the contractual balloon payment and is not inferred
 from a rounded schedule balance.
 
+### Cash-flow helpers
+
+```ts
+cashFlowsEqual(left, right, options?)
+cashFlowSignChanges(cashFlow)
+cumulativeCashFlows(cashFlow)
+discountedCashFlowSummary(cashFlow, rate?, options?)
+```
+
+Equality uses `absolute` and `relative` tolerances. The strict variants
+`cashFlowsEqualStrict`, `cashFlowSignChangesStrict`,
+`cumulativeCashFlowsStrict` and `discountedCashFlowSummaryStrict` throw
+`FinancialError` for invalid domains. Cumulative flows are frozen readonly
+arrays. Discounted summaries report inflows, outflows, discounted inflows,
+discounted outflows and net present value. Periodic summaries preserve NPV
+period-zero/period-one conventions; dated summaries reuse XNPV actual/365
+behavior unless a named day-count convention is supplied.
+
 ## NPER
 
 Calculate number of periods

@@ -312,6 +312,21 @@ rate uses redemption as the denominator, the investment yield uses price, and
 the money-market yield uses price with a 360-day denominator. The legacy APIs
 return `NaN` for invalid inputs; strict APIs throw `FinancialError`.
 
+### Loan balances, totals and balloons
+
+```ts
+loanRemainingBalance(rate, period, totalPeriods, presentValue, futureValue?, dueDateType?)
+loanTotalInterest(rate, period, totalPeriods, presentValue, futureValue?, dueDateType?)
+loanTotalPayments(rate, period, totalPeriods, presentValue, futureValue?, dueDateType?)
+loanBalloonPayment(rate, totalPeriods, presentValue, futureValue?, dueDateType?)
+```
+
+The strict variants add `Strict` to each function name and throw
+`FinancialError` for invalid domains. Helpers reuse PMT/IPMT/PPMT and preserve
+`dueDateType = 0` for end-of-period payments and `1` for beginning-of-period
+payments. `futureValue` is the contractual balloon payment and is not inferred
+from a rounded schedule balance.
+
 ## NPER
 
 Calculate number of periods

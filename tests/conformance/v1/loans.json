@@ -1,0 +1,22 @@
+{
+	"source": "Internal conformance vectors for annuity loan totals and balances",
+	"conventions": {
+		"rate": "periodic decimal rate",
+		"dueDateType": "0 = end of period",
+		"futureValue": "contractual balloon after final payment",
+		"reconciliation": "remaining balance after periods from present value plus cumulative principal"
+	},
+	"vectors": [
+		{
+			"rate": 0.005,
+			"period": 12,
+			"totalPeriods": 60,
+			"presentValue": 100000,
+			"futureValue": 0,
+			"dueDateType": 0,
+			"remainingBalance": 82319.68327553467,
+			"totalInterest": -5519.045110848166,
+			"totalPayments": -23199.361835313503
+		}
+	]
+}

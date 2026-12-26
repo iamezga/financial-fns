@@ -64,3 +64,14 @@ export type {
 	TreasuryBillOptions,
 	TreasuryBillYearBasis,
 } from './treasuryBills'
+export {
+	loanRemainingBalance,
+	loanRemainingBalanceStrict,
+	loanTotalInterest,
+	loanTotalInterestStrict,
+	loanTotalPayments,
+	loanTotalPaymentsStrict,
+	loanBalloonPayment,
+	loanBalloonPaymentStrict,
+} from './loans'
+export type { LoanTotals } from './loans'

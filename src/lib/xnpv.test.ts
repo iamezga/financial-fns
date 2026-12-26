@@ -1,8 +1,33 @@
 import { describe, expect, it } from 'vitest'
 import { xirr } from './xirr'
-import { xnpv } from './xnpv'
+import { xnpv, xnpvStrict } from './xnpv'
+import { FinancialError } from '../core/errors'
 
 describe('xnpv', () => {
+	it('supports strict structured XNPV validation', () => {
+		const dates = [new Date('2024-01-01'), new Date('2025-01-01')]
+		expect(xnpvStrict([-100, 110], dates, 0.1)).toBe(
+			xnpv([-100, 110], dates, 0.1),
+		)
+		expect(() => xnpvStrict([], [])).toThrowError(FinancialError)
+		expect(() =>
+			xnpvStrict([-1, 2], [new Date('2024-01-01')], 0.1),
+		).toThrowError(FinancialError)
+		expect(() =>
+			xnpvStrict(
+				[-1, 2],
+				[new Date('2024-01-01'), new Date('2024-01-01')],
+				0.1,
+			),
+		).toThrowError(FinancialError)
+		expect(() =>
+			xnpvStrict(
+				[1e308, 1e308],
+				[new Date('2024-01-01'), new Date('2025-01-01')],
+				0,
+			),
+		).toThrowError(FinancialError)
+	})
 	it('uses the shared finite and ascending-date policy', () => {
 		const first = new Date('2024-01-01')
 		expect(xnpv([-1, 2], [first, new Date('2024-02-01')], -1)).toBeNaN()

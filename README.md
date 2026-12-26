@@ -522,6 +522,29 @@ non-converged domain. The strict variants do not return `NaN`; they throw
 `FinancialError` for invalid domains and expose convergence through
 `SolverResult.status`.
 
+### NPV and XNPV cash-flow conventions
+
+The 1.x compatibility APIs preserve existing behavior:
+
+- `npv(cashFlow, rate)` defaults to `period-zero`: the first flow is not
+  discounted and later flows use their period index.
+- `xnpv(cashFlow, dates, rate)` keeps the first dated flow at period zero and
+  uses actual elapsed days divided by 365 for later flows.
+
+An explicit period-one alternative is additive for NPV:
+
+```ts
+npv([-100, 110], 0.1, { convention: 'period-zero' })
+npv([-100, 110], 0.1, { convention: 'period-one' })
+```
+
+`period-one` discounts every flow by its period one-based index. It does not
+replace or reinterpret the default `period-zero` behavior.
+
+`npvStrict` and `xnpvStrict` provide the strict-domain variants. They throw
+`FinancialError` for empty or mismatched cash flows, invalid rates, invalid
+dates, unsupported conventions or non-finite results.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

@@ -31,6 +31,7 @@ describe('1.0 public API', () => {
 				'modifiedDuration',
 				'nper',
 				'npv',
+				'npvStrict',
 				'pmt',
 				'ppmt',
 				'pv',
@@ -43,6 +44,7 @@ describe('1.0 public API', () => {
 				'xirr',
 				'xirrStrict',
 				'xnpv',
+				'xnpvStrict',
 			].sort(),
 		)
 	})

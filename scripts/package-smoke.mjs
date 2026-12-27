@@ -77,30 +77,13 @@ try {
 	const esmScript = join(consumerRoot, 'esm-smoke.mjs')
 	writeFileSync(
 		esmScript,
-		`const packageModule = await import('financial-fns');
-const expected = ['npv', 'pv', 'fv', 'Decimal'];
-for (const name of expected) {
-	if (!(name in packageModule)) throw new Error('Missing ESM export: ' + name);
-}
-if (packageModule.npv([-100, 110], 0.1) !== 0) {
-	throw new Error('Unexpected ESM NPV result');
-}
-console.log('esm: ok');
-`,
+		readFileSync(join(repositoryRoot, 'examples', 'esm.mjs'), 'utf8'),
 	)
 
 	const cjsScript = join(consumerRoot, 'cjs-smoke.cjs')
 	writeFileSync(
 		cjsScript,
-		`const packageModule = require('financial-fns');
-for (const name of ['npv', 'pv', 'fv', 'Decimal']) {
-	if (!(name in packageModule)) throw new Error('Missing CJS export: ' + name);
-}
-if (packageModule.npv([-100, 110], 0.1) !== 0) {
-	throw new Error('Unexpected CJS NPV result');
-}
-console.log('cjs: ok');
-`,
+		readFileSync(join(repositoryRoot, 'examples', 'commonjs.cjs'), 'utf8'),
 	)
 
 	chmodSync(esmScript, 0o600)

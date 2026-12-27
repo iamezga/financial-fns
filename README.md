@@ -52,7 +52,7 @@ console.log('RESULT', result) // RESULT 0.3733625335188315
 **CommonJS**
 
 ```typescript
-const { xirr } require('financial-fns')
+const { xirr } = require('financial-fns')
 
 const result = xirr(
 	[-10000, 2750, 4250, 3250, 2750],
@@ -61,12 +61,63 @@ const result = xirr(
 		new Date('2008-03-01'),
 		new Date('2008-10-30'),
 		new Date('2009-02-15'),
-		new Date('2009-04-01')
-	]
+		new Date('2009-04-01'),
+	],
 )
 
 console.log('RESULT', result) // RESULT 0.3733625335188315
 ```
+
+## API reference index
+
+The root import is the frozen public API. The canonical declaration snapshot is
+[etc/financial-fns.api.md](./etc/financial-fns.api.md). API Extractor verifies
+the exported signatures and types; use the README sections below for conventions
+and runnable examples.
+
+| Area                       | Public exports                                                                                                                                                                                                                                                                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Annuities and time value   | `pv`, `pmt`, `ipmt`, `ppmt`, `amortizationSchedule`, `DueDate`                                                                                                                                                                                                                                                                            |
+| Future value and rates     | `fv`, `fvSchedule`, `nper`, `effect`, `rate`, `rateStrict`                                                                                                                                                                                                                                                                                |
+| Internal returns           | `irr`, `irrStrict`, `mirr`, `xirr`, `xirrStrict`                                                                                                                                                                                                                                                                                          |
+| Present value              | `npv`, `npvStrict`, `xnpv`, `xnpvStrict`, `NpvOptions`, `NpvCashFlowConvention`                                                                                                                                                                                                                                                           |
+| Depreciation               | `sln`, `syd`, `db`, `ddb`, `vdb`                                                                                                                                                                                                                                                                                                          |
+| Fixed income               | `macaulayDuration`, `modifiedDuration`, `convexity`                                                                                                                                                                                                                                                                                       |
+| Bonds                      | `bondAccruedInterest`, `bondAccruedInterestStrict`, `bondDirtyPrice`, `bondDirtyPriceStrict`, `bondCleanPrice`, `bondCleanPriceStrict`, `bondYtm`, `bondYtmStrict`, plus bond option and type exports                                                                                                                                     |
+| Treasury bills             | `treasuryBillDiscountRate`, `treasuryBillDiscountRateStrict`, `treasuryBillInvestmentYield`, `treasuryBillInvestmentYieldStrict`, `treasuryBillMoneyMarketYield`, `treasuryBillMoneyMarketYieldStrict`, plus treasury option types                                                                                                        |
+| Loans                      | `loanRemainingBalance`, `loanRemainingBalanceStrict`, `loanTotalInterest`, `loanTotalInterestStrict`, `loanTotalPayments`, `loanTotalPaymentsStrict`, `loanBalloonPayment`, `loanBalloonPaymentStrict`, `LoanTotals`                                                                                                                      |
+| Calendars and day counts   | `isCalendarBusinessDay`, `isCalendarBusinessDayStrict`, `addCalendarMonths`, `addCalendarMonthsStrict`, `addCalendarYears`, `addCalendarYearsStrict`, `addCalendarBusinessDays`, `addCalendarBusinessDaysStrict`, `dayCountByDate`, `dayCountByDateTime`, `dayCountFraction`, `dayCountFractionStrict`, plus calendar and day-count types |
+| Decimal and money          | `Decimal`, `DecimalLike`, `quantizeStrict`, `round`, `roundStrict`, `formatMoney`, `formatMoneyStrict`, plus rounding and money option types                                                                                                                                                                                              |
+| Cash-flow helpers          | `cashFlowsEqual`, `cashFlowsEqualStrict`, `cashFlowSignChanges`, `cashFlowSignChangesStrict`, `cumulativeCashFlows`, `cumulativeCashFlowsStrict`, `discountedCashFlowSummary`, `discountedCashFlowSummaryStrict`, plus tolerance and summary types                                                                                        |
+| Solver and errors          | `FinancialError`, `FinancialErrorCode`, `SolverResult`, `FunctionOptions`, `RootSelection`                                                                                                                                                                                                                                                |
+| Constants and date helpers | `FREQUENCIES`, `FINANCIAL_YEAR_IN_DAYS`, `FINANCIAL_YEAR_IN_MONTHS`, `FINANCIAL_YEAR_IN_WEEKS`, `FINANCIAL_MONTH_IN_DAYS`, `NATURAL_YEAR_IN_DAYS`, `getDaysByFrequency`, `getLastDateOfMonth`                                                                                                                                             |
+
+Legacy numeric exports return `NaN` for invalid domains. Strict exports
+(`*Strict`) throw `FinancialError` or return `SolverResult` when the operation is
+a solver. See [Legacy and strict contracts](#legacy-and-strict-contracts) before
+migrating code.
+
+For the public financial model, see:
+
+- [Financial semantics](./docs/financial-semantics.md)
+- [Financial conventions](./docs/conventions.md)
+- [Migration and compatibility](./docs/migration.md)
+
+Runnable package examples are under `examples/`:
+
+- `esm.mjs` for ES modules
+- `commonjs.cjs` for CommonJS
+- `browser.html` plus `browser.js` for a package-bundled browser application
+
+Browser example setup:
+
+1. Install `financial-fns` in an application managed by a browser bundler.
+2. Copy `examples/browser.html` and `examples/browser.js` into the application's
+   source or public entry area.
+3. Keep `import { npv, irrStrict } from 'financial-fns'`; the bundler resolves the
+   package root export.
+4. Build and serve the application through the bundler. The example does not
+   require a CDN or direct `src/` import.
 
 ## Functions
 

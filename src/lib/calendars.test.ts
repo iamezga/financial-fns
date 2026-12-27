@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import * as fc from 'fast-check'
 import calendarVectors from '../../tests/conformance/v1/calendars.json'
 import { FinancialError } from '../core/errors'
 import {
@@ -13,6 +14,30 @@ import {
 } from './calendars'
 
 describe('UTC calendar helpers', () => {
+	it('preserves deterministic UTC month and year invariants', () => {
+		fc.assert(
+			fc.property(
+				fc.integer({ min: 2000, max: 2099 }),
+				fc.integer({ min: 0, max: 11 }),
+				fc.integer({ min: 1, max: 27 }),
+				(year, month, day) => {
+					const date = new Date(Date.UTC(year, month, day))
+					const original = date.getTime()
+
+					const twelveMonths = addCalendarMonthsStrict(date, 12)
+					expect(twelveMonths.getUTCFullYear()).toBe(year + 1)
+					expect(twelveMonths.getUTCMonth()).toBe(month)
+					expect(twelveMonths.getUTCDate()).toBe(day)
+					expect(date.getTime()).toBe(original)
+
+					const previous = addCalendarMonthsStrict(twelveMonths, -12)
+					expect(previous.toISOString()).toBe(date.toISOString())
+				},
+			),
+			{ seed: 0x6a09e667, numRuns: 200 },
+		)
+	})
+
 	it('matches independent calendar conformance vectors', () => {
 		const vector = calendarVectors.vectors[0]
 		const friday = new Date(`${vector.from}T12:30:00Z`)

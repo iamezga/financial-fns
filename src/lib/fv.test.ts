@@ -1,7 +1,46 @@
 import { describe, expect, it } from 'vitest'
+import * as fc from 'fast-check'
 import { fv } from './fv'
+import { pv } from './pv'
+import { pmt } from './pmt'
 
 describe('FV', () => {
+	it('preserves deterministic zero-rate annuity identities', () => {
+		fc.assert(
+			fc.property(
+				fc.integer({ min: 1, max: 120 }),
+				fc.integer({ min: -100_000, max: 100_000 }),
+				fc.integer({ min: -100_000, max: 100_000 }),
+				(totalPeriods, payment, presentValue) => {
+					const futureValue = fv(0, totalPeriods, payment, presentValue, 0)
+					expect(futureValue).toBeCloseTo(
+						-(presentValue + payment * totalPeriods),
+						8,
+					)
+
+					const recoveredPresentValue = pv(
+						0,
+						totalPeriods,
+						payment,
+						futureValue,
+						0,
+					)
+					expect(recoveredPresentValue).toBeCloseTo(presentValue, 8)
+
+					const recoveredPayment = pmt(
+						0,
+						totalPeriods,
+						presentValue,
+						futureValue,
+						0,
+					)
+					expect(recoveredPayment).toBeCloseTo(payment, 8)
+				},
+			),
+			{ seed: 0xbb67ae85, numRuns: 200 },
+		)
+	})
+
 	it('Must be close to 2581.40337406 (excel)', () => {
 		expect(fv(0.06 / 12, 10, -200, -500, 1)).toBeCloseTo(2581.40337406)
 	})

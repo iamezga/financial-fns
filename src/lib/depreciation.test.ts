@@ -1,8 +1,35 @@
 import { describe, expect, it } from 'vitest'
+import * as fc from 'fast-check'
 import depreciationVectors from '../../tests/conformance/v1/depreciation.json'
 import { db, ddb, sln, syd, vdb } from './depreciation'
 
 describe('depreciation', () => {
+	it('preserves deterministic depreciation conservation invariants', () => {
+		fc.assert(
+			fc.property(
+				fc.integer({ min: 100, max: 10_000 }),
+				fc.integer({ min: 1, max: 20 }),
+				(cost, life) => {
+					const salvage = 0
+					const straightLine = sln(cost, salvage, life)
+					expect(straightLine).toBeGreaterThanOrEqual(0)
+					expect(
+						Array.from({ length: life }, () => sln(cost, salvage, life)).reduce(
+							(total, value) => total + value,
+							0,
+						),
+					).toBeCloseTo(cost, 8)
+
+					const sydTotal = Array.from({ length: life }, (_, index) =>
+						syd(cost, salvage, life, index + 1),
+					).reduce((total, value) => total + value, 0)
+					expect(sydTotal).toBeCloseTo(cost, 8)
+				},
+			),
+			{ seed: 0x3c6ef372, numRuns: 200 },
+		)
+	})
+
 	it('matches independent depreciation conformance vectors', () => {
 		const straight = depreciationVectors.vectors[0]
 		expect(sln(straight.cost, straight.salvage, straight.life)).toBeCloseTo(

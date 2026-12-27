@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import * as fc from 'fast-check'
 import cashFlowVectors from '../../tests/conformance/v1/cash-flows.json'
 import { FinancialError } from '../core/errors'
 import {
@@ -13,6 +14,31 @@ import {
 } from './cashFlows'
 
 describe('cash-flow helpers', () => {
+	it('preserves deterministic public cash-flow invariants', () => {
+		fc.assert(
+			fc.property(
+				fc.array(fc.integer({ min: -10_000, max: 10_000 }), {
+					minLength: 1,
+					maxLength: 12,
+				}),
+				cashFlow => {
+					expect(cashFlowsEqual(cashFlow, cashFlow)).toBe(true)
+
+					const cumulative = cumulativeCashFlows(cashFlow)
+					expect(cumulative).toHaveLength(cashFlow.length)
+					expect(cumulative[cumulative.length - 1]).toBe(
+						cashFlow.reduce((total, value) => total + value, 0),
+					)
+
+					const changes = cashFlowSignChanges(cashFlow)
+					expect(changes).toBeGreaterThanOrEqual(0)
+					expect(changes).toBeLessThanOrEqual(cashFlow.length - 1)
+				},
+			),
+			{ seed: 0x5f3759df, numRuns: 200 },
+		)
+	})
+
 	it('matches independent equality, sign-change and cumulative vectors', () => {
 		const vector = cashFlowVectors.vectors[0]
 		expect(cashFlowsEqual(vector.left, vector.right, vector.tolerance)).toBe(

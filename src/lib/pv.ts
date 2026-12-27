@@ -25,7 +25,11 @@ export const pv = (
 		const paymentDecimal = new Decimal(payment)
 		const futureValueDecimal = new Decimal(futureValue)
 		if (rate === 0) {
-			return -paymentDecimal.mul(totalPeriods).minus(futureValue).toNumber()
+			return paymentDecimal
+				.mul(totalPeriods)
+				.add(futureValueDecimal)
+				.mul(-1)
+				.toNumber()
 		}
 		const rateDecimal = new Decimal(rate)
 		const growth = rateDecimal.add(1).pow(totalPeriods)

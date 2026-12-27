@@ -758,6 +758,14 @@ requires an 80% mutation score, and writes a JSON report under
 `reports/mutation/mutation.json`. Mutation testing is scheduled monthly and does
 not change runtime dependencies or public financial behavior.
 
+## Property testing
+
+Run `npm run test:property` to execute the deterministic property suites for
+cash flows, UTC calendar arithmetic, zero-rate annuities and depreciation.
+The suites use fixed seeds and 200 runs per property. They test public
+behavior and mathematical invariants while preserving the public export
+surface and documented financial sign conventions.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

@@ -11,6 +11,37 @@ import {
 } from './validation'
 
 describe('solver framework', () => {
+	it('converges to a sign-changing root with residual evidence', () => {
+		const result = bisect(
+			rate => new Decimal(rate).minus('0.125'),
+			new Decimal('-1'),
+			new Decimal('1'),
+			{
+				tolerance: { absolute: '1e-12', relative: '1e-12' },
+				maxIterations: 50,
+			},
+		)
+
+		expect(result.status).toBe('converged')
+		expect(result.converged).toBe(true)
+		expect(Math.abs((result.root as number) - 0.125)).toBeLessThanOrEqual(1e-10)
+		expect(typeof result.residual).toBe('number')
+		expect(Math.abs(result.residual as number)).toBeLessThanOrEqual(1e-10)
+	})
+
+	it('selects the closest multiple root from an asymmetric initial guess', () => {
+		const equation = (rate: Decimal) =>
+			new Decimal(rate).mul(new Decimal(rate).minus('0.5'))
+		const result = findRoots(equation, {
+			initialGuess: '0.75',
+			rootSelection: 'first',
+		})
+
+		expect(result.status).toBe('multiple-roots')
+		expect(result.roots.length).toBeGreaterThanOrEqual(2)
+		expect(Math.abs((result.root ?? 0) - 0.5)).toBeLessThanOrEqual(1e-8)
+	})
+
 	it('bisects a linear root', () => {
 		const result = bisect(
 			rate => new Decimal(rate).minus(0.25),

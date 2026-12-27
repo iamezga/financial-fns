@@ -11,6 +11,8 @@ build/
 
 # Test and debugging artifacts
 coverage/
+.stryker-tmp/
+reports/mutation/
 .vitest/
 test-results/
 playwright-report/

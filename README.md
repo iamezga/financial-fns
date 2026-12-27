@@ -750,6 +750,14 @@ platform and architecture metadata, existing financial operation timings, and
 focused `Decimal` cases for small values, large coefficients, very small
 values, repeated scale growth and transcendental operations.
 
+## Mutation testing
+
+Run `npm run test:mutation` to mutate the decimal core and root solver
+implementation. The gate targets the existing Vitest public and core contracts,
+requires an 80% mutation score, and writes a JSON report under
+`reports/mutation/mutation.json`. Mutation testing is scheduled monthly and does
+not change runtime dependencies or public financial behavior.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

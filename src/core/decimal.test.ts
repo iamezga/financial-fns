@@ -21,6 +21,20 @@ const seededDecimal = (next: () => number): Decimal => {
 }
 
 describe('Decimal', () => {
+	it('preserves midpoint rounding and exact algebra in public decimal contracts', () => {
+		expect(new Decimal('1.005').toDecimalPlaces(2).toString()).toBe('1.01')
+		expect(new Decimal('-1.005').toDecimalPlaces(2).toString()).toBe('-1.01')
+		expect(new Decimal('2.5').toDecimalPlaces(0).toString()).toBe('3')
+		expect(new Decimal('-2.5').toDecimalPlaces(0).toString()).toBe('-3')
+		expect(new Decimal('1').div('6').toDecimalPlaces(2).toString()).toBe('0.17')
+		expect(new Decimal('-1').div('6').toDecimalPlaces(2).toString()).toBe(
+			'-0.17',
+		)
+		expect(new Decimal('0.1').add('0.2').toString()).toBe('0.3')
+		expect(new Decimal('1').div('8').toString()).toBe('0.125')
+		expect(new Decimal('1').mul('0').isZero()).toBe(true)
+	})
+
 	it('provides exact string and explicit number conversion contracts', () => {
 		const exact = new Decimal('0.1').add('0.2')
 		expect(exact.toString()).toBe('0.3')
@@ -123,6 +137,14 @@ describe('Decimal', () => {
 	})
 
 	it('supports logarithms and exponentials', () => {
+		for (const value of ['0.25', '0.5', '1', '2', '10']) {
+			const roundTrip = new Decimal(value)
+				.naturalLogarithm()
+				.exp()
+				.toDecimalPlaces(12)
+				.toNumber()
+			expect(roundTrip).toBeCloseTo(Number(value), 12)
+		}
 		expect(
 			new Decimal('10').naturalLogarithm().toDecimalPlaces(6).toString(),
 		).toBe('2.302585')

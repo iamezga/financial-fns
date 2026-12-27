@@ -31,6 +31,7 @@
 		"lint": "eslint . --max-warnings=0",
 		"format": "prettier --check .",
 		"format:fix": "prettier --write .",
+		"test:mutation": "stryker run",
 		"build": "tsup",
 		"benchmark": "npm run build && node scripts/benchmark.mjs",
 		"bundle:check": "node scripts/check-bundle-size.mjs",
@@ -73,6 +74,8 @@
 	"devDependencies": {
 		"@commitlint/cli": "^21.3.0",
 		"@commitlint/config-conventional": "^21.3.0",
+		"@stryker-mutator/core": "^10.2.0",
+		"@stryker-mutator/vitest-runner": "^10.2.0",
 		"@types/node": "^26.6.12",
 		"@vitest/coverage-v8": "^5.1.2",
 		"eslint": "^10.17.0",

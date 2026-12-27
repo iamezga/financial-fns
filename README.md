@@ -6,6 +6,8 @@ Library with financial functions, useful calculations and constants
 
 [![NPM version](https://badgen.net/npm/v/financial-fns)](https://npmjs.com/package/financial-fns)
 [![NPM downloads](https://badgen.net/npm/dw/financial-fns)](https://npmjs.com/package/financial-fns)
+[![CI](https://github.com/iamezga/financial-fns/actions/workflows/ci.yml/badge.svg)](https://github.com/iamezga/financial-fns/actions/workflows/ci.yml)
+[![Security audit](https://github.com/iamezga/financial-fns/actions/workflows/security.yml/badge.svg)](https://github.com/iamezga/financial-fns/actions/workflows/security.yml)
 [![Open issues](https://badgen.net/github/open-issues/iamezga/financial-fns)](https://github.com/iamezga/financial-fns/issues)
 [![Open prs](https://badgen.net/github/open-prs/iamezga/financial-fns)](https://github.com/iamezga/financial-fns/pulls)
 
@@ -25,6 +27,13 @@ Library with financial functions, useful calculations and constants
 ```sh
 npm install financial-fns
 ```
+
+## Contributing and security
+
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and validation guidance.
+- Report vulnerabilities privately through [SECURITY.md](./SECURITY.md).
+- Use [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) for pull requests.
+- Use [ISSUE_TEMPLATE.md](./ISSUE_TEMPLATE.md) for bug reports.
 
 ## Usage
 

@@ -775,6 +775,14 @@ unapproved removals, additions or signature changes. API snapshot updates
 require an explicit review and must not be used to hide accidental package
 changes.
 
+## Packed package smoke test
+
+Run `npm run package:smoke` to build the package, create an npm tarball and
+install it in an isolated temporary consumer. The command verifies the package
+name, tarball file list and representative ESM/CJS exports without importing
+`src/` or local `dist/` as a fallback. CI runs the smoke on Linux, macOS and
+Windows with Node.js 24 and pins UTC locale/environment metadata.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

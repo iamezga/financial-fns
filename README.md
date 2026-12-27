@@ -815,6 +815,19 @@ through bundle analysis rather than separate entry definitions. Increasing a
 limit or accepting a growth baseline requires an explicit review and an
 updated baseline commit.
 
+## Performance benchmarks
+
+Run `npm run benchmark` to build and measure representative financial and
+decimal operations. The script warms up once, repeats five times and reports
+median and individual samples with Node.js, platform and architecture metadata.
+It writes `reports/benchmark.json`; this report is observational unless an
+explicit baseline is approved for the matching Node.js/platform/architecture key.
+
+Baselines live in `config/benchmark-policy.json`. A baseline update requires
+repeated representative measurements and explicit review. The default relative
+tolerance is 35%, preventing a single wall-clock result or heterogeneous
+runner hardware from becoming an accidental pass/fail rule.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

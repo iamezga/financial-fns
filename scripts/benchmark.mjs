@@ -1,8 +1,31 @@
 import { performance } from 'node:perf_hooks'
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { Decimal, fv, irr, npv, pv } from '../dist/index.mjs'
 
 const iterations = 1_000
 const decimalIterations = 100
+const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
+const policyPath = resolve(repositoryRoot, 'config/benchmark-policy.json')
+const policy = JSON.parse(readFileSync(policyPath, 'utf8'))
+const reportPath = resolve(repositoryRoot, 'reports/benchmark.json')
+
+const median = values => {
+	const sorted = [...values].sort((left, right) => left - right)
+	return sorted[Math.floor(sorted.length / 2)]
+}
+
+const measure = operation => {
+	for (let index = 0; index < policy.warmupRuns; index += 1) operation()
+	const elapsedSamples = []
+	for (let run = 0; run < policy.runs; run += 1) {
+		const start = performance.now()
+		operation()
+		elapsedSamples.push(performance.now() - start)
+	}
+	return elapsedSamples
+}
 
 console.log(
 	`benchmark metadata: node=${process.version} platform=${process.platform} arch=${process.arch}`,
@@ -53,22 +76,72 @@ const decimalBenchmarks = [
 	],
 ]
 
+const metadata = {
+	node: process.version,
+	platform: process.platform,
+	arch: process.arch,
+	runs: policy.runs,
+	warmupRuns: policy.warmupRuns,
+	tolerancePercent: policy.tolerancePercent,
+}
+
+console.log(
+	`benchmark metadata: node=${metadata.node} platform=${metadata.platform} arch=${metadata.arch}`,
+)
+
+const report = {
+	metadata,
+	benchmarks: {},
+}
+
 for (const [name, operation] of benchmarks) {
-	const start = performance.now()
-	for (let index = 0; index < iterations; index += 1) {
-		operation()
+	const elapsedSamples = measure(() => {
+		for (let index = 0; index < iterations; index += 1) operation()
+	})
+	const elapsedMedian = median(elapsedSamples)
+	report.benchmarks[name] = {
+		medianMs: elapsedMedian,
+		samplesMs: elapsedSamples,
+		calls: iterations,
 	}
-	const elapsed = performance.now() - start
-	console.log(`${name}: ${elapsed.toFixed(2)} ms / ${iterations} calls`)
+	console.log(
+		`${name}: ${elapsedMedian.toFixed(2)} ms median / ${iterations} calls (${policy.runs} runs)`,
+	)
 }
 
 for (const [name, operation, size] of decimalBenchmarks) {
-	const start = performance.now()
-	for (let index = 0; index < decimalIterations; index += 1) {
-		operation()
+	const elapsedSamples = measure(() => {
+		for (let index = 0; index < decimalIterations; index += 1) operation()
+	})
+	const elapsedMedian = median(elapsedSamples)
+	report.benchmarks[name] = {
+		medianMs: elapsedMedian,
+		samplesMs: elapsedSamples,
+		calls: decimalIterations,
+		detail: size,
 	}
-	const elapsed = performance.now() - start
 	console.log(
-		`${name}: ${elapsed.toFixed(2)} ms / ${decimalIterations} calls (${size})`,
+		`${name}: ${elapsedMedian.toFixed(2)} ms median / ${decimalIterations} calls (${size}; ${policy.runs} runs)`,
 	)
 }
+
+const baselineKey = `${metadata.node}-${metadata.platform}-${metadata.arch}`
+const baseline = policy.baselines[baselineKey]
+if (baseline) {
+	for (const [name, measurement] of Object.entries(report.benchmarks)) {
+		const baselineMs = baseline[name]
+		if (typeof baselineMs !== 'number') continue
+		const limitMs = baselineMs * (1 + policy.tolerancePercent / 100)
+		if (measurement.medianMs > limitMs) {
+			throw new Error(
+				`${name} median ${measurement.medianMs.toFixed(2)} ms exceeds baseline ${baselineMs.toFixed(2)} ms plus ${policy.tolerancePercent}% (${limitMs.toFixed(2)} ms)`,
+			)
+		}
+		console.log(
+			`${name}: baseline ${baselineMs.toFixed(2)} ms, limit ${limitMs.toFixed(2)} ms, median ${measurement.medianMs.toFixed(2)} ms`,
+		)
+	}
+}
+
+mkdirSync(resolve(repositoryRoot, 'reports'), { recursive: true })
+writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`)

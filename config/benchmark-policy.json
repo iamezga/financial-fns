@@ -1,0 +1,6 @@
+{
+	"runs": 5,
+	"warmupRuns": 1,
+	"tolerancePercent": 35,
+	"baselines": {}
+}

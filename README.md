@@ -34,6 +34,7 @@ npm install financial-fns
 - Report vulnerabilities privately through [SECURITY.md](./SECURITY.md).
 - Use [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) for pull requests.
 - Use [ISSUE_TEMPLATE.md](./ISSUE_TEMPLATE.md) for bug reports.
+- Review [API stability](./docs/api-stability.md) and [Deprecation policy](./docs/deprecation-policy.md).
 
 ## Usage
 
@@ -910,7 +911,11 @@ review and are not committed generated artifacts.
 
 ## Stability and semver
 
-The root export is the public API for 1.0.0. Patch releases fix bugs and
-documentation without breaking signatures or return types. Minor releases may
-add exports; changes to existing exports follow the documented deprecation
-policy. The package is maintained with zero runtime dependencies.
+The root export is the public API for 1.0.0. The complete compatibility matrix
+is maintained in [API stability](./docs/api-stability.md). Patch releases fix bugs
+and documentation without breaking signatures or return types. Minor releases
+may add exports or additive options. Breaking changes and removals require a
+major release and the [Deprecation policy](./docs/deprecation-policy.md).
+
+The package is maintained with zero runtime dependencies. No public export or
+signature is currently deprecated.

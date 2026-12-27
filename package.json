@@ -27,6 +27,7 @@
 		"test": "vitest run",
 		"test:watch": "vitest",
 		"test:coverage": "vitest run --coverage",
+		"coverage:check": "npm run test:coverage && node scripts/check-coverage-policy.mjs",
 		"test:property": "vitest run src/lib/cashFlows.test.ts src/lib/calendars.test.ts src/lib/fv.test.ts src/lib/depreciation.test.ts",
 		"typecheck": "tsc --noEmit",
 		"lint": "eslint . --max-warnings=0",

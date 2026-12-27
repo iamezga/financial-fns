@@ -51,6 +51,9 @@ jobs:
       - name: Tests and coverage
         run: npm run test:coverage
 
+      - name: Coverage policy
+        run: node scripts/check-coverage-policy.mjs
+
       - name: Public API snapshot
         run: npm run api:check
 

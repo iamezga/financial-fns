@@ -766,6 +766,14 @@ The suites use fixed seeds and 200 runs per property. They test public
 behavior and mathematical invariants while preserving the public export
 surface and documented financial sign conventions.
 
+## Coverage quality
+
+Run `npm run coverage:check` to execute coverage and verify that statements,
+branches, functions and lines remain at 100%. The policy check rejects coverage
+ignore directives and prevents the threshold configuration from silently being
+reduced. Tests must describe public behavior or financial contract boundaries,
+not merely implementation branch access.
+
 ## Public API snapshot
 
 Run `npm run api:update` after an intentionally reviewed public export or

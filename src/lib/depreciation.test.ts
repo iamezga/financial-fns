@@ -71,7 +71,7 @@ describe('depreciation', () => {
 		).toBe(vdbVector.expected)
 	})
 
-	it('documents and covers salvage and period edge boundaries', () => {
+	it('preserves salvage and period edge boundaries', () => {
 		expect(sln(100, 100, 5)).toBe(0)
 		expect(sln(100, 0, 5)).toBe(20)
 		expect(syd(100, 20, 5, 1)).toBeCloseTo(26.6666666667, 8)

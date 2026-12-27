@@ -78,7 +78,7 @@ describe('day-count conventions', () => {
 		).toBeCloseTo(182 / 366, 12)
 	})
 
-	it('covers 30/360 month-end adjustments', () => {
+	it('preserves 30/360 month-end adjustments', () => {
 		expect(
 			dayCountFraction(
 				new Date('2024-01-31T00:00:00Z'),

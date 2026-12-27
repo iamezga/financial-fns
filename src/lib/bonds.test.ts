@@ -148,7 +148,7 @@ describe('bond fixed-income conformance', () => {
 		expect(bondDirtyPrice(maturity, maturity, 0.05, 2, 0.08)).toBeGreaterThan(0)
 	})
 
-	it('covers strict validation variants', () => {
+	it('rejects invalid strict bond options', () => {
 		const settlement = new Date('2024-01-01T00:00:00Z')
 		const maturity = new Date('2026-01-01T00:00:00Z')
 		expect(() =>

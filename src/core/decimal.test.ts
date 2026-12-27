@@ -22,6 +22,9 @@ const seededDecimal = (next: () => number): Decimal => {
 
 describe('Decimal', () => {
 	it('preserves midpoint rounding and exact algebra in public decimal contracts', () => {
+		expect(new Decimal('10').exp().toDecimalPlaces(6).toString()).toBe(
+			'22026.465795',
+		)
 		expect(new Decimal('1.005').toDecimalPlaces(2).toString()).toBe('1.01')
 		expect(new Decimal('-1.005').toDecimalPlaces(2).toString()).toBe('-1.01')
 		expect(new Decimal('2.5').toDecimalPlaces(0).toString()).toBe('3')

@@ -114,6 +114,17 @@ describe('solver framework', () => {
 		expect(findRoots(() => new Decimal(1)).status).toBe('no-bracket')
 	})
 
+	it('returns the maximum root for highest root selection', () => {
+		const result = findRoots(
+			rate => new Decimal(rate).mul(new Decimal(rate).minus(0.5)),
+			{ rootSelection: 'highest' },
+		)
+
+		expect(result.status).toBe('multiple-roots')
+		expect(result.root).not.toBeNull()
+		expect(Math.abs((result.root ?? 0) - 0.5)).toBeLessThanOrEqual(1e-8)
+	})
+
 	it('supports all and first root selections', () => {
 		const functionValue = (rate: Decimal) =>
 			new Decimal(rate).mul(new Decimal(rate).minus(0.5))

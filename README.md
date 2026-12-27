@@ -803,6 +803,18 @@ approved policy update. Removing the Node.js 20 support floor or changing
 package `engines.node` is a separate public-runtime decision and requires
 explicit roadmap approval.
 
+## Bundle budgets
+
+The global ESM/CJS bundle budget is fixed at 55 KiB per bundle in
+`config/bundle-budget.json`. Run `npm run bundle:check` after `npm run build`
+to verify exact bytes and write the machine-readable
+`reports/bundle-size.json` measurement.
+
+The package has one public entry point, so export-level budgets are reported
+through bundle analysis rather than separate entry definitions. Increasing a
+limit or accepting a growth baseline requires an explicit review and an
+updated baseline commit.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

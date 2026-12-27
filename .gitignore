@@ -13,6 +13,7 @@ build/
 coverage/
 .stryker-tmp/
 reports/mutation/
+reports/bundle-size.json
 .vitest/
 test-results/
 playwright-report/

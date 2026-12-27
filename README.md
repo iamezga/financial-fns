@@ -832,6 +832,22 @@ Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.
 
+## Security and dependency review
+
+Run `npm run security:check` to audit production dependencies and block
+high/critical findings. Run `npm run security:review` for the complete
+development-dependency report. The monthly workflow
+`.github/workflows/security.yml` runs both reviews on the locked dependency
+tree; the publish job independently runs the production release gate.
+
+Moderate development findings do not block production release by policy.
+Publishing blocks on high or critical production findings. Exceptions require
+an explicit roadmap decision, named owner, expiry date and lockfile review.
+Lockfile changes also require a manual license review for new or changed direct
+dependencies before release.
+Audit reports are written to `reports/security-audit.json` for reproducible
+review and are not committed generated artifacts.
+
 ## Stability and semver
 
 The root export is the public API for 1.0.0. Patch releases fix bugs and

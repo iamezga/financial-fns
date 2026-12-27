@@ -36,6 +36,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Release security audit
+        run: npm run security:check
+
       - name: Node.js LTS policy
         run: npm run lts:check
 
@@ -119,6 +122,9 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      - name: Release security audit
+        run: npm run security:check
 
       - name: Check package version
         id: version

@@ -1,0 +1,7 @@
+{
+	"releaseAudit": "omit-dev",
+	"blockingSeverities": ["high", "critical"],
+	"scheduledCadence": "monthly",
+	"licenseReview": "Manual lockfile review for added or changed direct dependencies; verify permissive package compatibility before release.",
+	"exceptionPolicy": "Exceptions require an explicit roadmap decision, owner, expiry date and an updated lockfile review."
+}

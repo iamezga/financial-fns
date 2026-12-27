@@ -766,6 +766,15 @@ The suites use fixed seeds and 200 runs per property. They test public
 behavior and mathematical invariants while preserving the public export
 surface and documented financial sign conventions.
 
+## Public API snapshot
+
+Run `npm run api:update` after an intentionally reviewed public export or
+declaration change. The command rebuilds declarations and updates the canonical
+API report under `etc/`. Run `npm run api:check` in CI or locally to detect
+unapproved removals, additions or signature changes. API snapshot updates
+require an explicit review and must not be used to hide accidental package
+changes.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

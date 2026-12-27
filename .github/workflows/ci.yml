@@ -48,8 +48,8 @@ jobs:
       - name: Tests and coverage
         run: npm run test:coverage
 
-      - name: Build
-        run: npm run build
+      - name: Public API snapshot
+        run: npm run api:check
 
       - name: Bundle size
         run: npm run bundle:check

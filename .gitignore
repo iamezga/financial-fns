@@ -39,6 +39,7 @@ pnpm-debug.log*
 .eslintcache
 .prettier-cache
 .codebase-memory/
+temp/
 
 # Editors and IDEs
 .vscode/*

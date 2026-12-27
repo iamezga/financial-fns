@@ -783,6 +783,18 @@ name, tarball file list and representative ESM/CJS exports without importing
 `src/` or local `dist/` as a fallback. CI runs the smoke on Linux, macOS and
 Windows with Node.js 24 and pins UTC locale/environment metadata.
 
+## Node.js support policy
+
+The maintained compatibility matrix is fixed in
+`config/node-lts-policy.json`. The package currently supports Node.js 20 or
+newer, tests Node.js 20, 22 and 24, and publishes with Node.js 24.
+
+Run `npm run lts:check` to verify that `package.json`, CI setup and publish setup
+agree with that policy. Add a maintained LTS line to the matrix only in an
+approved policy update. Removing the Node.js 20 support floor or changing
+package `engines.node` is a separate public-runtime decision and requires
+explicit roadmap approval.
+
 Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.

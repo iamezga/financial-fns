@@ -1,0 +1,7 @@
+{
+	"supportFloor": "20",
+	"maintainedMatrix": ["20", "22", "24"],
+	"activeLts": ["22", "24"],
+	"publishLine": "24",
+	"removalPolicy": "Separate approval and a 1.x package versioning decision are required before removing a support-floor runtime."
+}

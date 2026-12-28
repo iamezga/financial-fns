@@ -866,6 +866,9 @@ approved policy update. Removing the Node.js 20 support floor or changing
 package `engines.node` is a separate public-runtime decision and requires
 explicit roadmap approval.
 
+The maintenance and removal notice are documented in
+[Node.js support and maintenance](./docs/node-support.md).
+
 ## Bundle budgets
 
 The global ESM/CJS bundle budget is fixed at 55 KiB per bundle in

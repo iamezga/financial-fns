@@ -3,5 +3,11 @@
 	"maintainedMatrix": ["20", "22", "24"],
 	"activeLts": ["22", "24"],
 	"publishLine": "24",
-	"removalPolicy": "Separate approval and a 1.x package versioning decision are required before removing a support-floor runtime."
+	"noticePolicy": "12 months",
+	"minimumCoverageWindow": "12 months",
+	"reviewCadence": "Every 6 months",
+	"removalPolicy": "Remove a support-floor runtime only through an explicitly approved major or separately named migration release after at least 12 months notice.",
+	"upgradePolicy": "Add a maintained Node.js LTS line only after CI and package-smoke evidence; remove a line only after notice and public-runtime approval.",
+	"securityPolicy": "Security fixes target the maintained package line and currently published npm release; unsupported runtime combinations do not receive backports.",
+	"consumerPolicy": "Consumers should pin a supported Node.js release and keep dependency lockfiles; runtime support is evaluated across package engines, CI and publish evidence."
 }

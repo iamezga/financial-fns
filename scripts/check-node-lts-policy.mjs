@@ -48,6 +48,24 @@ if (!policy.maintainedMatrix.includes(policy.publishLine)) {
 	throw new Error('publishLine must be included in maintainedMatrix')
 }
 
+for (const field of [
+	'noticePolicy',
+	'minimumCoverageWindow',
+	'reviewCadence',
+	'removalPolicy',
+	'upgradePolicy',
+	'securityPolicy',
+	'consumerPolicy',
+]) {
+	if (typeof policy[field] !== 'string' || policy[field].trim() === '') {
+		throw new Error(`Node.js policy ${field} must be documented`)
+	}
+}
+
+if (policy.noticePolicy !== '12 months') {
+	throw new Error('Node.js support removal notice must be at least 12 months')
+}
+
 const publishMatches = [...ciWorkflow.matchAll(/node-version:\s*(\d+)\b/g)].map(
 	match => match[1],
 )

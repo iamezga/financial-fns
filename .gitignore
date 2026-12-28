@@ -15,6 +15,7 @@ coverage/
 reports/mutation/
 reports/bundle-size.json
 reports/benchmark.json
+reports/benchmark-comparison.json
 reports/security-audit.json
 .vitest/
 test-results/

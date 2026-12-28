@@ -1,4 +1,12 @@
-/** Stable public error codes returned by strict financial APIs. */
+/** Readonly public metadata attached to a structured financial error. */
+export type FinancialErrorDetails = Readonly<Record<string, unknown>>
+
+/**
+ * Stable public error codes returned by strict financial APIs.
+ *
+ * Codes identify the validation or solver failure category; callers should not
+ * parse the human-readable `message` to select behavior.
+ */
 export type FinancialErrorCode =
 	| 'EMPTY_CASH_FLOW'
 	| 'MISMATCHED_LENGTHS'
@@ -18,15 +26,18 @@ export type FinancialErrorCode =
 
 /**
  * Structured error thrown for invalid financial domains and solver states.
+ *
+ * The `code` is the stable programmatic category and `details` contains only
+ * caller-facing field values or lengths relevant to the failure.
  */
 export class FinancialError extends Error {
 	readonly code: FinancialErrorCode
-	readonly details: Readonly<Record<string, unknown>>
+	readonly details: FinancialErrorDetails
 
 	constructor(
 		code: FinancialErrorCode,
 		message: string,
-		details: Readonly<Record<string, unknown>> = {},
+		details: FinancialErrorDetails = {},
 	) {
 		super(message)
 		this.name = 'FinancialError'

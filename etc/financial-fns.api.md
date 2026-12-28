@@ -285,15 +285,18 @@ export type FinancialCalendarWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 // @public
 export class FinancialError extends Error {
-    constructor(code: FinancialErrorCode, message: string, details?: Readonly<Record<string, unknown>>);
+    constructor(code: FinancialErrorCode, message: string, details?: FinancialErrorDetails);
     // (undocumented)
     readonly code: FinancialErrorCode;
     // (undocumented)
-    readonly details: Readonly<Record<string, unknown>>;
+    readonly details: FinancialErrorDetails;
 }
 
 // @public
 export type FinancialErrorCode = 'EMPTY_CASH_FLOW' | 'MISMATCHED_LENGTHS' | 'INVALID_DATE' | 'DATES_NOT_ASCENDING' | 'INVALID_RATE' | 'INVALID_PERIOD' | 'INVALID_NUMBER' | 'NO_ROOT' | 'MULTIPLE_ROOTS' | 'MAX_ITERATIONS' | 'INVALID_LOCALE' | 'INVALID_CURRENCY' | 'INVALID_SCALE' | 'INVALID_ROUNDING_MODE' | 'INVALID_OPTION';
+
+// @public
+export type FinancialErrorDetails = Readonly<Record<string, unknown>>;
 
 // @public
 export const formatMoney: (value: DecimalLike, options?: MoneyFormatOptions) => string;

@@ -17,6 +17,9 @@ The `financial-fns` 1.x public contract is the package root export:
 | Package exports                           | Compatibility stable         | Adding exports may be minor; changing or removing the root or existing conditions requires a major release                         |
 | JSDoc and documentation                   | Current public guidance      | Corrections and clarifications may ship in patch releases                                                                          |
 
+The complete public code and detail conventions are documented in
+[Strict error handling](./error-handling.md).
+
 ## SemVer expectations
 
 - **Patch:** bug fixes, documentation corrections, test additions and no

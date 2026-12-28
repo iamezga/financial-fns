@@ -35,6 +35,8 @@ npm install financial-fns
 - Use [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) for pull requests.
 - Use [ISSUE_TEMPLATE.md](./ISSUE_TEMPLATE.md) for bug reports.
 - Review [API stability](./docs/api-stability.md) and [Deprecation policy](./docs/deprecation-policy.md).
+- Review [strict error handling](./docs/error-handling.md) for public
+  `FinancialError.code` and `details` conventions.
 
 ## Usage
 

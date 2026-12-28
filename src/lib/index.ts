@@ -2,7 +2,7 @@ export * from './constants'
 export { dayCountByDate } from './dayCountByDate'
 export { dayCountByDateTime } from './dayCountByDateTime'
 export { FinancialError } from '../core/errors'
-export type { FinancialErrorCode } from '../core/errors'
+export type { FinancialErrorCode, FinancialErrorDetails } from '../core/errors'
 export type {
 	FunctionOptions,
 	SolverResult,

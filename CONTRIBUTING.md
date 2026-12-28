@@ -27,6 +27,25 @@ npm test
   run `npm run api:update` and review `etc/financial-fns.api.md`.
 - Do not use `CHANGELOG.md` for implementation phases or feature work.
 
+## Contribution categories
+
+Choose the category that best describes the focused change:
+
+- **Formula:** implement or correct a financial formula, preserving units,
+  signs, conventions and compatibility behavior.
+- **Conformance:** add or review deterministic public golden fixtures and
+  independent reference sources.
+- **Documentation:** clarify public semantics, conventions, migration guidance
+  or contributor guidance.
+- **Performance:** improve a measured bottleneck with benchmarks and no
+  accidental financial behavior change.
+- **Tooling:** improve build, test, lint, release, package or workflow checks
+  without changing runtime exports.
+
+Numerical contributions should document the formula and assumptions rather
+than relying on private or business-specific conventions. Pull requests should
+include independent golden fixtures where the behavior is numerical.
+
 ## Validation
 
 Run the smallest relevant test first, then the repository gates:

@@ -34,6 +34,9 @@ npm install financial-fns
 - Report vulnerabilities privately through [SECURITY.md](./SECURITY.md).
 - Use [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) for pull requests.
 - Use [ISSUE_TEMPLATE.md](./ISSUE_TEMPLATE.md) for bug reports.
+- Numerical bug reports should use the numerical issue form under
+  `.github/ISSUE_TEMPLATE/numerical-bug.yml` and include formula, inputs,
+  expected values and an independent reference.
 - Review [API stability](./docs/api-stability.md) and [Deprecation policy](./docs/deprecation-policy.md).
 - Review [strict error handling](./docs/error-handling.md) for public
   `FinancialError.code` and `details` conventions.

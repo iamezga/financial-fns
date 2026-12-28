@@ -17,6 +17,7 @@ const consumerRoot = join(
 	`financial-fns-consumer-${process.pid}-${Date.now()}`,
 )
 const npmExecutable = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+const npmShell = process.platform === 'win32'
 
 mkdirSync(consumerRoot, { recursive: true })
 
@@ -27,6 +28,7 @@ try {
 		{
 			cwd: repositoryRoot,
 			encoding: 'utf8',
+			shell: npmShell,
 			env: {
 				...process.env,
 				TZ: 'UTC',
@@ -67,6 +69,7 @@ try {
 		{
 			cwd: consumerRoot,
 			encoding: 'utf8',
+			shell: npmShell,
 			env: {
 				...process.env,
 				TZ: 'UTC',

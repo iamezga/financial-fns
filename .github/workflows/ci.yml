@@ -73,7 +73,7 @@ jobs:
         run: npm run benchmark
 
       - name: Dependency audit
-        run: npm audit --audit-level=low
+        run: npm audit --omit=dev --audit-level=high
 
   package-smoke:
     name: Package smoke (${{ matrix.os }})

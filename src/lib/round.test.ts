@@ -35,4 +35,11 @@ describe('round', () => {
 		const result = round(135.15366007, 7)
 		expect(result).toEqual(135.1536601)
 	})
+	it('returns NaN for invalid finite domains', () => {
+		expect(round(Infinity)).toBeNaN()
+		expect(round(NaN)).toBeNaN()
+		expect(round(1.25, -1)).toBeNaN()
+		expect(round(1.25, 1.5)).toBeNaN()
+		expect(round(1.25, Infinity)).toBeNaN()
+	})
 })

@@ -2,6 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { dayCountByDateTime } from './dayCountByDateTime'
 
 describe('daysCountByDateTime', () => {
+	it('does not mutate Date instances', () => {
+		const from = new Date('2022-12-08T22:00:00Z')
+		const to = new Date('2022-12-18T22:30:00Z')
+		const fromTime = from.getTime()
+		const toTime = to.getTime()
+
+		expect(dayCountByDateTime(from, to)).toBeGreaterThan(10)
+		expect(from.getTime()).toBe(fromTime)
+		expect(to.getTime()).toBe(toTime)
+	})
 	it('returns NaN for invalid dates', () => {
 		expect(
 			dayCountByDateTime(new Date('invalid'), new Date('2022-12-09')),

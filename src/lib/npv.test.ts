@@ -1,8 +1,49 @@
 import { describe, expect, it } from 'vitest'
 import { irr } from './irr'
-import { npv } from './npv'
+import { npv, npvStrict } from './npv'
+import { FinancialError } from '../core/errors'
 
 describe('npv', () => {
+	it('supports explicit period conventions without changing the 1.x default', () => {
+		const cashFlow = [-100, 50, 50]
+		expect(npv(cashFlow, 0.1)).toBe(npvStrict(cashFlow, 0.1))
+		expect(npv(cashFlow, 0.1, { convention: 'period-zero' })).toBe(
+			npvStrict(cashFlow, 0.1, { convention: 'period-zero' }),
+		)
+		expect(npv(cashFlow, 0.1, { convention: 'period-one' })).toBe(
+			npvStrict(cashFlow, 0.1, { convention: 'period-one' }),
+		)
+		expect(npv(cashFlow, 0.1, { convention: 'period-one' })).toBeCloseTo(
+			-100 / 1.1 + 50 / 1.1 ** 2 + 50 / 1.1 ** 3,
+			12,
+		)
+	})
+	it('throws structured strict errors for invalid NPV domains', () => {
+		expect(() => npvStrict([], 0.1)).toThrowError(FinancialError)
+		expect(() => npvStrict([-1, 2], -1)).toThrowError(FinancialError)
+		expect(() =>
+			npvStrict([-1, 2], 0.1, <any>{ convention: 'unsupported' }),
+		).toThrowError(FinancialError)
+		expect(() =>
+			npvStrict([1e308, 1e308], 0, { convention: 'period-zero' }),
+		).toThrowError(FinancialError)
+		expect(() =>
+			npvStrict([1e308, 1e308], 0, { convention: 'period-one' }),
+		).toThrowError(FinancialError)
+	})
+	it('uses the shared finite-domain policy', () => {
+		expect(npv([-1, 2], -1)).toBeNaN()
+		expect(npv([-1, 2], Infinity)).toBeNaN()
+		expect(npv([-1, Infinity], 0.1)).toBeNaN()
+		expect(npv([], 0.1)).toBeNaN()
+	})
+	it('accepts frozen cash flows without mutation', () => {
+		const cashFlow = Object.freeze([-100, 110])
+		const snapshot = [...cashFlow]
+
+		expect(npv(cashFlow, 0.1)).toBeTypeOf('number')
+		expect(cashFlow).toEqual(snapshot)
+	})
 	it('returns NaN for invalid domain values', () => {
 		expect(npv([], 0.1)).toBeNaN()
 		expect(npv([-1, Infinity], 0.1)).toBeNaN()

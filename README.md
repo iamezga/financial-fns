@@ -2,23 +2,28 @@
 
 # financial-fns
 
-Library with financial functions, useful calculations and constants
+Financial and time-value calculations for TypeScript applications
 
 [![NPM version](https://badgen.net/npm/v/financial-fns)](https://npmjs.com/package/financial-fns)
 [![NPM downloads](https://badgen.net/npm/dw/financial-fns)](https://npmjs.com/package/financial-fns)
+[![CI](https://github.com/iamezga/financial-fns/actions/workflows/ci.yml/badge.svg)](https://github.com/iamezga/financial-fns/actions/workflows/ci.yml)
+[![Security audit](https://github.com/iamezga/financial-fns/actions/workflows/security.yml/badge.svg)](https://github.com/iamezga/financial-fns/actions/workflows/security.yml)
 [![Open issues](https://badgen.net/github/open-issues/iamezga/financial-fns)](https://github.com/iamezga/financial-fns/issues)
 [![Open prs](https://badgen.net/github/open-prs/iamezga/financial-fns)](https://github.com/iamezga/financial-fns/pulls)
 
 </div>
 
-<div align="center">
+`financial-fns` provides decimal arithmetic, loans, annuities, cash flows,
+depreciation, calendars, fixed income, treasury bills and deterministic solver
+APIs for Node.js applications.
 
-<a href="https://www.buymeacoffee.com/ezemgaray">
-<img src="https://cdn.buymeacoffee.com/buttons/default-black.png" width="170" />
-</a>
-</div>
+The package has no runtime dependencies. Decimal arithmetic is implemented by
+the library's own `Decimal` class, so applications do not need Decimal.js or
+another decimal package to use it.
 
----
+The package has a frozen 1.x root export. It preserves legacy
+`number`/`NaN` behavior and offers additive `*Strict` APIs for explicit
+validation and structured solver results.
 
 ## Install
 
@@ -26,468 +31,199 @@ Library with financial functions, useful calculations and constants
 npm install financial-fns
 ```
 
-## Usage
+## Quick start
 
-Use se import or require
+Use an investment's dated cash flows to calculate an annualized return:
 
-**ES6 Modules**
-
-```typescript
+```ts
 import { xirr } from 'financial-fns'
 
-const result = xirr(
-	[-10000, 2750, 4250, 3250, 2750],
-	[
-		new Date('2008-01-01'),
-		new Date('2008-03-01'),
-		new Date('2008-10-30'),
-		new Date('2009-02-15'),
-		new Date('2009-04-01'),
-	],
-)
+const investment = [-10000, 2750, 4250, 3250, 2750]
+const paymentDates = [
+	new Date('2008-01-01'),
+	new Date('2008-03-01'),
+	new Date('2008-10-30'),
+	new Date('2009-02-15'),
+	new Date('2009-04-01'),
+]
 
-console.log('RESULT', result) // RESULT 0.3733625335188315
+const annualRate = xirr(investment, paymentDates)
+console.log(annualRate) // 0.3733625335188315
 ```
 
-**CommonJS**
+Negative values represent payments or outlays; positive values represent
+receipts or proceeds. Dates must be ascending and correspond one-to-one with
+cash flows.
 
-```typescript
-const { xirr } require('financial-fns')
-
-const result = xirr(
-	[-10000, 2750, 4250, 3250, 2750],
-	[
-		new Date('2008-01-01'),
-		new Date('2008-03-01'),
-		new Date('2008-10-30'),
-		new Date('2009-02-15'),
-		new Date('2009-04-01')
-	]
-)
-
-console.log('RESULT', result) // RESULT 0.3733625335188315
-```
-
-## Functions
-
-### XIRR
-
-Calculates the internal rate of return (IRR) for a schedule of cash flows that is not necessarily periodic.
-**Excel**
-
-- =XIRR (English)
-- =TIR.NO.PER (Spanish)
+CommonJS is also supported:
 
 ```ts
-xirr(cashFlow, dates, guess)
+const { irrStrict } = require('financial-fns')
+
+const result = irrStrict([-10000, 2750, 4250, 3250, 2750])
+console.log(result.status, result.root)
 ```
 
-**Example**
+Runnable browser, ESM and CommonJS examples are available in
+[`examples/`](./examples).
 
-```ts
-const result = xirr(
-	[-10000, 2750, 4250, 3250, 2750],
-	[
-		new Date('2008-01-01'),
-		new Date('2008-03-01'),
-		new Date('2008-10-30'),
-		new Date('2009-02-15'),
-		new Date('2009-04-01'),
-	],
-)
-console.log(result) // 0.3733625335188315
+The complete documentation is published at
+[GitHub Pages](https://iamezga.github.io/financial-fns/).
+
+## Documentation
+
+### Public contracts
+
+- [Financial semantics](https://iamezga.github.io/financial-fns/financial-semantics) - units, signs, precision,
+  cash-flow models and date behavior.
+- [Financial conventions](https://iamezga.github.io/financial-fns/conventions) - payment timing, cash-flow
+  timing, day counts, rounding and multiple roots.
+- [API contracts](https://iamezga.github.io/financial-fns/api-contracts) - legacy and strict behavior,
+  migration contracts and compatibility matrices.
+- [Error handling](https://iamezga.github.io/financial-fns/error-handling) - `FinancialError` codes and
+  strict-domain behavior.
+- [API stability](https://iamezga.github.io/financial-fns/api-stability) - public API and SemVer policy.
+- [Deprecation policy](https://iamezga.github.io/financial-fns/deprecation-policy) - public API removal rules.
+- [Migration guide](https://iamezga.github.io/financial-fns/migration) - upgrading and using legacy/strict
+  APIs together.
+
+### API and examples
+
+- [API reference](https://iamezga.github.io/financial-fns/api-reference) - public function groups and
+  signatures.
+- [Decimal and money guide](https://iamezga.github.io/financial-fns/decimal-and-money) - exact arithmetic,
+  rounding and presentation.
+- [Conformance references](https://iamezga.github.io/financial-fns/conformance-references) - supported
+  spreadsheets, standards and independent fixture sources.
+- [Comparisons](https://iamezga.github.io/financial-fns/comparisons) - alternatives and explicit scope limits.
+- [Canonical declarations](./etc/financial-fns.api.md) - API Extractor snapshot.
+
+### Quality and releases
+
+- [Quality and release guide](./docs/quality-and-releases.md) - tests,
+  benchmarks, coverage, package smoke tests and provenance.
+- [Node.js support](./docs/node-support.md) - maintained runtime matrix.
+- [Security policy](./SECURITY.md) - supported releases and vulnerability reporting.
+
+## Public API
+
+The root import is the frozen public API. The library includes:
+
+| Area                     | Main exports                                                          |
+| ------------------------ | --------------------------------------------------------------------- |
+| Annuities and time value | `pv`, `pmt`, `ipmt`, `ppmt`, `amortizationSchedule`                   |
+| Future value and rates   | `fv`, `fvSchedule`, `nper`, `effect`, `rate`, `rateStrict`            |
+| Internal returns         | `irr`, `irrStrict`, `mirr`, `xirr`, `xirrStrict`                      |
+| Present value            | `npv`, `npvStrict`, `xnpv`, `xnpvStrict`                              |
+| Depreciation             | `sln`, `syd`, `db`, `ddb`, `vdb`                                      |
+| Fixed income             | `macaulayDuration`, `modifiedDuration`, `convexity`                   |
+| Bonds                    | `bondAccruedInterest`, `bondDirtyPrice`, `bondCleanPrice`, `bondYtm`  |
+| Treasury bills           | Discount, investment and money-market yield functions                 |
+| Loans                    | Remaining balance, total interest, payments and balloon helpers       |
+| Calendars and day counts | UTC calendar helpers and day-count conventions                        |
+| Decimal and money        | `Decimal`, `quantizeStrict`, `roundStrict`, `formatMoney`             |
+| Cash flows               | Equality, sign changes, cumulative flows and discounted summaries     |
+| Solver and errors        | `SolverResult`, `FinancialError`, root selection and function options |
+
+Complete signatures and examples are in the
+[API reference](./docs/api-reference.md).
+
+## Compatibility
+
+Legacy APIs preserve existing `number`/`NaN` behavior. Strict APIs expose
+`FinancialError` or `SolverResult.status` and do not silently replace 1.x exports.
+
+| API family                | Invalid or non-finite input | Convergence                        | Result         |
+| ------------------------- | --------------------------- | ---------------------------------- | -------------- |
+| Legacy numeric APIs       | Return `NaN`                | Return `NaN` when no result exists | `number`       |
+| Strict IRR, XIRR and RATE | Throw `FinancialError`      | Return `SolverResult.status`       | `SolverResult` |
+| Strict domain APIs        | Throw `FinancialError`      | Not applicable                     | Strict result  |
+
+The complete contract matrix, solver policy and migration behavior are in
+[API contracts](./docs/api-contracts.md).
+
+## Financial conventions
+
+The library does not infer a private accounting or regulatory policy:
+
+- Negative cash flows are payments or outflows; positive cash flows are receipts
+  or inflows.
+- Rates are decimal fractions for the period named by the API.
+- `0` means end-of-period payments and `1` means beginning-of-period payments.
+- NPV uses period-zero as the 1.x default.
+- XNPV uses the first dated flow at period zero and actual/365 fixed by default.
+- Day counts, rounding and locale formatting are explicit named contracts.
+- Dated cash-flow arrays must be ascending and correspond one-to-one.
+- Public arrays and `Date` inputs are readonly and are not mutated.
+
+See [Financial semantics](./docs/financial-semantics.md) and
+[Financial conventions](./docs/conventions.md).
+
+## Public roadmap
+
+The next loan and credit capabilities are planned as backward-compatible,
+standards-based primitives. Regulatory profiles will remain separate from
+generic financial calculations.
+
+- [ ] Nominal/effective and periodic rate conversions
+- [ ] Interest accrued by period or day
+- [ ] French amortization and EMI-level payments
+- [ ] German amortization and fixed-principal schedules
+- [ ] Bullet and interest-only payment schedules
+- [ ] Payment calendars and business-day adjustments
+- [ ] Principal/interest allocation and loan balances
+- [ ] Prepayments and schedule recalculation policies
+- [ ] Grace periods and delinquency calculations
+- [ ] Revolving credit, card statements and minimum payments
+- [ ] Leasing with residual value
+- [ ] Variable-rate loans with indices, floors and caps
+- [ ] Financed fees, insurance and associated costs
+- [ ] Jurisdiction-specific TCEA/TAE/APR profiles
+
+## Development
+
+Requires Node.js 20 or newer.
+
+```sh
+npm ci
+npm run typecheck
+npm run lint
+npm run test
+npm run coverage:check
+npm run format
+npm run api:check
+npm run build
 ```
 
-## IRR
+For contribution categories and validation requirements, read
+[CONTRIBUTING.md](./CONTRIBUTING.md).
 
-Calculates the internal rate of return (IRR) for a series of cash flows represented by the numbers in values.
-**Excel**:
+## Quality and release
 
-- =IRR (English)
-- =TIR (Spanish)
+The repository runs 100% statements, branches, functions and lines coverage,
+API extraction, package smoke tests, bundle checks, benchmark checks,
+dependency audits and Node.js LTS validation.
 
-```ts
-// guess default 0,1
-irr(cashFlow, guess)
+Release verification uses:
+
+```sh
+npm run release:check
+npm run release:notes
+npm run release:verify
 ```
 
-**Example**
-
-```ts
-const result = irr([-10000, 2750, 4250, 3250, 2750])
-console.log(result) // 0.1154127831005586
-```
-
-## NPV
-
-Calculates the net present value of an investment based on a discount rate and a series of cash flows.
-
-**Excel**:
-
-- =NPV (English)
-- =VNA (Spanish)
-
-```ts
-// rate default 0
-npv(cashFlow, rate)
-```
-
-**Example**
-
-```ts
-const result = npv(
-	[
-		-1333.11, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46,
-		178.46, 178.46, 178.46, 178.46,
-	],
-	0.05,
-)
-console.log(result) // 248.62588704065456
-```
-
-## XNPV
-
-Calculates the net present value of an investment based on a discount rate and a series of cash flows.
-
-**Excel**:
-
-- =XNPV (English)
-- =VNA.NO.PER (Spanish)
-
-```ts
-// rate default 0
-xnpv(cashFlow, dates, rate)
-```
-
-**Example**
-
-```ts
-const result = xnpv(
-	[-10000, 2750, 4250, 3250, 2750],
-	[
-		new Date('2008-01-01'),
-		new Date('2008-03-01'),
-		new Date('2008-10-30'),
-		new Date('2009-02-15'),
-		new Date('2009-04-01'),
-	],
-	0.1,
-)
-console.log(result) // 1994.5100406532633
-```
-
-## Rate
-
-Monthly rate
-
-**Excel**:
-
-- =RATE (English)
-- =TASA (Spanish)
-
-```ts
-rate(
-	nPeriods,
-	payment,
-	presentValue,
-	(futureValue = 0),
-	(dueDateType = 0),
-	(guess = 0.1),
-)
-```
-
-**Example**
-
-```ts
-const monthlyRate = rate(4 * 12, -200, 8000)
-console.log(monthlyRate) // 0.0077014724882104105
-const annualRate = rate(4 * 12, -200, 8000) * 12
-console.log(annualRate) // 0.09241766985852493
-```
-
-## Phase 4 functions
-
-### Time value of money
-
-```ts
-pv(rate, totalPeriods, payment, (futureValue = 0), (dueDateType = 0))
-pmt(rate, totalPeriods, presentValue, (futureValue = 0), (dueDateType = 0))
-ipmt(
-	rate,
-	period,
-	totalPeriods,
-	presentValue,
-	(futureValue = 0),
-	(dueDateType = 0),
-)
-ppmt(
-	rate,
-	period,
-	totalPeriods,
-	presentValue,
-	(futureValue = 0),
-	(dueDateType = 0),
-)
-mirr(cashFlows, financeRate, reinvestRate)
-amortizationSchedule(
-	rate,
-	totalPeriods,
-	presentValue,
-	(futureValue = 0),
-	(dueDateType = 0),
-)
-```
-
-These functions use the existing decimal core and return `NaN` for invalid legacy inputs.
-`dueDateType` is `0` for end-of-period and `1` for beginning-of-period.
-
-### Depreciation
-
-```ts
-sln(cost, salvage, life)
-syd(cost, salvage, life, period)
-db(cost, salvage, life, period, (month = 12))
-ddb(cost, salvage, life, period, (factor = 2))
-vdb(
-	cost,
-	salvage,
-	life,
-	startPeriod,
-	endPeriod,
-	(factor = 2),
-	(noSwitch = false),
-)
-```
-
-Period, life and range arguments are validated. Invalid inputs return `NaN` in the
-compatibility API.
-
-### Duration and convexity
-
-```ts
-macaulayDuration(cashFlows, yieldRate, (frequency = 1))
-modifiedDuration(cashFlows, yieldRate, (frequency = 1))
-convexity(cashFlows, yieldRate, (frequency = 1))
-```
-
-Cash flows are assumed to occur at periods `1` through `n`. Fixed-income reference
-vectors are maintained in `tests/conformance/v1/fixed-income.json`.
-
-## NPER
-
-Calculate number of periods
-
-**Excel**:
-
-- =NPER (English)
-- =NPER (Spanish)
-
-```ts
-nper(rate, payment, presentValue, (futureValue = 0), (dueDateType = 0))
-```
-
-**Example**
-
-```ts
-const result = nper(0, 500, -25000)
-console.log(result) // 50
-```
-
-## FV
-
-Calculate the future value of an investment based on a constant interest rate. You can use FV with either periodic, constant payments, or a single lump sum payment.
-**Excel**:
-
-- =FV (English)
-- =VF (Spanish)
-
-```ts
-fv(rate, totalPeriods, payment, (presentValue = 0), (dueDateType = 0))
-```
-
-**Example**
-
-```ts
-const result = fv(0.12 / 12, 12, -1000)
-console.log(result) // 12682.503013196972
-```
-
-## FV Schedule
-
-Future value (applying a series of compound interest rates)
-**Excel**:
-
-- =FVSCHEDULE (English)
-- =VF.PLAN (Spanish)
-
-```ts
-fvSchedule(principal, schedule)
-```
-
-**Example**
-
-```ts
-const result = fvSchedule(336, [0.02, 0.05, 0.03])
-console.log(result) // 370.65168
-```
-
-## Effect
-
-Returns the effective annual interest rate, given the nominal annual interest rate and the number of compounding periods per year.
-**Excel**:
-
-- =EFFECT (English)
-- =INT.EFECTIVO (Spanish)
-
-```ts
-effect(rate, nPeriods)
-```
-
-**Example**
-
-```ts
-const result = effect(0.1, 12)
-console.log(result) // 0.10471306744129724
-```
-
-## Day count by date
-
-Count days between two dates without time
-
-```ts
-dayCountByDate(dateFrom, dateTo, (abs = false))
-```
-
-**Example**
-
-```ts
-const dayCount = dayCountByDate(new Date('2022-06-10'), new Date('2022-02-18'))
-console.log(dayCount) // -112
-
-const dayCountAbs = dayCountByDate(
-	new Date('2022-06-10'),
-	new Date('2022-02-18'),
-	true,
-)
-console.log(dayCountAbs) // 112
-```
-
-## Day count by dateTime
-
-Count days between two dates without time
-
-```ts
-dayCountByDateTime(dateFrom, dateTo, (abs = false))
-```
-
-**Example**
-
-```ts
-const dayCount = dayCountByDateTime(
-	new Date('2022-03-04 22:00:00'),
-	new Date('2022-02-27 22:00:00'),
-)
-console.log(dayCount) // -5
-
-const dayCountAbs = dayCountByDateTime(
-	new Date('2022-03-04 22:00:00'),
-	new Date('2022-02-27 22:00:00'),
-	true,
-)
-console.log(dayCountAbs) // 5
-const dayCountAbs2 = dayCountByDateTime(
-	new Date('2022-03-04 23:00:00'),
-	new Date('2022-02-27 22:00:00'),
-	true,
-)
-console.log(dayCountAbs2) // 5.04
-```
-
-## Get days by frequency
-
-Get total days in a frequency
-
-```ts
-getDaysByFrequency(frequency)
-```
-
-**Example**
-
-```ts
-/**
- * weekly: 7,
- * biWeekly: 14,
- * monthly: 1,
- * everyTwoMonths: 2,
- * everyThreeMonths: 3,
- * everyFourMonths: 4,
- * everySixMonths: 6,
- * yearly: 12,
- */
-const monthlyDays = getDaysByFrequency(1)
-console.log(monthlyDays) // 30
-const biWeekly = getDaysByFrequency(14)
-console.log(biWeekly) // 14
-```
-
-## Last date of month
-
-Get last date of month.
-
-```ts
-getLastDateOfMonth(month, year)
-```
-
-**Example**
-
-```ts
-/**
- * JS Months from 0 to 11
- */
-const lastDate1 = getLastDateOfMonth(1, 2022)
-console.log(lastDate) // 28
-const lastDate2 = getLastDateOfMonth(1, 2024)
-console.log(lastDate) // 29
-```
-
-## Round
-
-Round a number to a specified number of decimal places.
-
-```ts
-round(num, places)
-```
-
-**Example**
-
-```ts
-const result = round(135.15000004)
-console.log(result) // 135.15
-const result2 = round(135.15366007, 4)
-console.log(result2) // 135.1537
-```
-
-## Migration to 1.0
-
-Version 1.0.0 is the API compatibility baseline. Existing flat imports from
-`financial-fns` remain supported.
-
-- Public return values remain `number` in the legacy API. Invalid legacy inputs
-  return `NaN` instead of throwing.
-- IRR, XIRR and RATE provide strict variants (`irrStrict`, `xirrStrict`,
-  `rateStrict`) that return structured `SolverResult` values.
-- `FinancialError` is exported for strict-domain errors.
-- `dueDateType` is `0` for end-of-period payments and `1` for beginning-of-period
-  payments.
-- Cash flows and dates are not mutated by the library.
-- Supported runtimes are Node.js 20 or newer.
-- ESM imports and CommonJS `require` are both published. Use package
-  subpaths only after they are explicitly documented; the root export is the
-  frozen compatibility surface.
-
-## Stability and semver
-
-The root export is the public API for 1.0.0. Patch releases fix bugs and
-documentation without breaking signatures or return types. Minor releases may
-add exports; changes to existing exports follow the documented deprecation
-policy. The package is maintained with zero runtime dependencies.
+See [Quality and release guide](./docs/quality-and-releases.md) for commands
+and policies.
+
+## Contributing and security
+
+- Read [CONTRIBUTING.md](./CONTRIBUTING.md).
+- Report vulnerabilities privately through [SECURITY.md](./SECURITY.md).
+- Use [PULL_REQUEST_TEMPLATE.md](./PULL_REQUEST_TEMPLATE.md) for pull requests.
+- Use [ISSUE_TEMPLATE.md](./ISSUE_TEMPLATE.md) for bug reports.
+- Numerical bug reports require formula, inputs, expected values and an
+  independent reference.
+
+The package is maintained with zero runtime dependencies. The root export is
+the public API for 1.x, while breaking changes require a major release and the
+[Deprecation policy](./docs/deprecation-policy.md).

@@ -1,4 +1,6 @@
 import { Decimal } from '../core/decimal'
+import { FinancialError } from '../core/errors'
+import { assertFiniteNumber, assertPositiveInteger } from '../core/validation'
 import { assertAnnuityArguments, DueDate, paymentAtPeriod } from './annuity'
 
 /**
@@ -21,8 +23,15 @@ export const ipmt = (
 ): number => {
 	try {
 		assertAnnuityArguments(rate, totalPeriods, dueDateType)
-		if (!Number.isInteger(period) || period < 1 || period > totalPeriods) {
-			throw new Error('invalid period')
+		assertPositiveInteger(period, 'period')
+		assertFiniteNumber(presentValue, 'INVALID_NUMBER', 'presentValue')
+		assertFiniteNumber(futureValue, 'INVALID_NUMBER', 'futureValue')
+		if (period > totalPeriods) {
+			throw new FinancialError(
+				'INVALID_PERIOD',
+				'period must not exceed totalPeriods',
+				{ period, totalPeriods },
+			)
 		}
 		const payment = paymentAtPeriod(
 			rate,

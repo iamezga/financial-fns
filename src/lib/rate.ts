@@ -1,16 +1,16 @@
 import { Decimal } from '../core/decimal'
 import { FinancialError } from '../core/errors'
 import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
-import { assertFiniteNumber } from '../core/validation'
+import {
+	assertFiniteNumber,
+	assertPositiveInteger,
+	assertRateAboveMinusOne,
+} from '../core/validation'
 
 /**
- * ### RATE - Annual Rate
- *
- * **Excel**:
- * - =RATE (English)
- * - =TASA (Spanish)
- *
- * Returns the interest rate per period of an annuity.
+ * Returns the periodic interest rate implied by a constant-payment annuity or
+ * loan. The result has the period of `nPeriods` and `payment`: divide or
+ * multiply outside this function only when converting to a named annual period.
  * Invalid legacy inputs return `NaN`.
  * @param nPeriods Positive number of payment periods.
  * @param payment Constant payment per period.
@@ -19,6 +19,12 @@ import { assertFiniteNumber } from '../core/validation'
  * @param dueDateType `0` for end-of-period payments, or `1` for beginning-of-period payments.
  * @param guess Initial estimate for the periodic rate.
  * @returns The periodic rate, or `NaN` if no root converges.
+ * @example
+ * ```ts
+ * // 48 monthly payments of 200 currency units against an 8000 loan.
+ * const monthlyRate = rate(48, -200, 8000)
+ * const annualRate = monthlyRate * 12
+ * ```
  */
 export const rate = (
 	nPeriods: number,
@@ -56,6 +62,12 @@ export const rate = (
  * @param guess Initial estimate for the periodic rate.
  * @param options Absolute/relative tolerance and root-search limits.
  * @returns A `SolverResult` describing convergence and the selected root.
+ * @example
+ * ```ts
+ * const result = rateStrict(48, -200, 8000)
+ * result.status // 'converged'
+ * result.root // monthly periodic rate
+ * ```
  */
 export const rateStrict = (
 	nPeriods: number,
@@ -66,23 +78,11 @@ export const rateStrict = (
 	guess: number = 0.1,
 	options: FunctionOptions = {},
 ): SolverResult => {
-	assertFiniteNumber(nPeriods, 'INVALID_PERIOD', 'nPeriods')
-	if (!Number.isInteger(nPeriods) || nPeriods < 1) {
-		throw new FinancialError(
-			'INVALID_PERIOD',
-			'nPeriods must be a positive integer',
-		)
-	}
+	assertPositiveInteger(nPeriods, 'nPeriods')
 	assertFiniteNumber(payment, 'INVALID_NUMBER', 'payment')
 	assertFiniteNumber(presentValue, 'INVALID_NUMBER', 'presentValue')
 	assertFiniteNumber(futureValue, 'INVALID_NUMBER', 'futureValue')
-	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
-	if (guess <= -1) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'RATE guess must be greater than -1',
-		)
-	}
+	assertRateAboveMinusOne(guess, 'guess')
 	if (dueDateType !== 0 && dueDateType !== 1) {
 		throw new FinancialError('INVALID_NUMBER', 'dueDateType must be 0 or 1')
 	}

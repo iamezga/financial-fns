@@ -1,4 +1,5 @@
 import { Decimal } from '../core/decimal'
+import { assertFiniteNumber } from '../core/validation'
 import { assertAnnuityArguments, DueDate } from './annuity'
 
 /**
@@ -19,13 +20,16 @@ export const pv = (
 ): number => {
 	try {
 		assertAnnuityArguments(rate, totalPeriods, dueDateType)
+		assertFiniteNumber(payment, 'INVALID_NUMBER', 'payment')
+		assertFiniteNumber(futureValue, 'INVALID_NUMBER', 'futureValue')
 		const paymentDecimal = new Decimal(payment)
 		const futureValueDecimal = new Decimal(futureValue)
-		if (!Number.isFinite(payment) || !Number.isFinite(futureValue)) {
-			throw new Error('invalid number')
-		}
 		if (rate === 0) {
-			return -paymentDecimal.mul(totalPeriods).minus(futureValue).toNumber()
+			return paymentDecimal
+				.mul(totalPeriods)
+				.add(futureValueDecimal)
+				.mul(-1)
+				.toNumber()
 		}
 		const rateDecimal = new Decimal(rate)
 		const growth = rateDecimal.add(1).pow(totalPeriods)

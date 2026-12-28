@@ -1,0 +1,22 @@
+{
+	"source": "Internal conformance vectors for deterministic decimal quantization",
+	"conventions": {
+		"roundingModes": "ECMAScript-style named rounding modes",
+		"scale": "decimal places from 0 through 20",
+		"compatibility": "existing round behavior remains halfExpand"
+	},
+	"rounding": [
+		{ "value": "1.005", "scale": 2, "mode": "halfExpand", "expected": "1.01" },
+		{
+			"value": "-1.005",
+			"scale": 2,
+			"mode": "halfExpand",
+			"expected": "-1.01"
+		},
+		{ "value": "2.5", "scale": 0, "mode": "halfEven", "expected": "2" },
+		{ "value": "3.5", "scale": 0, "mode": "halfEven", "expected": "4" },
+		{ "value": "-1.25", "scale": 1, "mode": "trunc", "expected": "-1.2" },
+		{ "value": "-1.25", "scale": 1, "mode": "halfCeil", "expected": "-1.2" },
+		{ "value": "-1.25", "scale": 1, "mode": "halfFloor", "expected": "-1.3" }
+	]
+}

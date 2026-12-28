@@ -36,11 +36,23 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Release readiness
+        run: npm run release:check
+
+      - name: Release security audit
+        run: npm run security:check
+
+      - name: Node.js LTS policy
+        run: npm run lts:check
+
       - name: Typecheck
         run: npm run typecheck
 
       - name: Lint
         run: npm run lint
+
+      - name: Architecture boundaries
+        run: npm run architecture:check
 
       - name: Format
         run: npm run format
@@ -48,8 +60,11 @@ jobs:
       - name: Tests and coverage
         run: npm run test:coverage
 
-      - name: Build
-        run: npm run build
+      - name: Coverage policy
+        run: node scripts/check-coverage-policy.mjs
+
+      - name: Public API snapshot
+        run: npm run api:check
 
       - name: Bundle size
         run: npm run bundle:check
@@ -58,19 +73,40 @@ jobs:
         run: npm run benchmark
 
       - name: Dependency audit
-        run: npm audit --audit-level=low
+        run: npm audit --omit=dev --audit-level=high
 
-      - name: Package smoke test
-        if: matrix.node == 24
-        run: |
-          npm pack --dry-run
-          node --input-type=module -e "import('./dist/index.mjs').then(module => { if (typeof module.npv !== 'function') process.exit(1) })"
-          node -e "const module = require('./dist/index.cjs'); if (typeof module.npv !== 'function') process.exit(1)"
+  package-smoke:
+    name: Package smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+          - windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Packed tarball smoke test
+        run: npm run package:smoke
 
   publish:
     name: Publish npm package
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: validate
+    needs:
+      - validate
+      - package-smoke
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -93,6 +129,12 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Release security audit
+        run: npm run security:check
+
+      - name: Release readiness
+        run: npm run release:check
+
       - name: Check package version
         id: version
         shell: bash
@@ -110,9 +152,27 @@ jobs:
             echo "Publishing ${PACKAGE_NAME}@${PACKAGE_VERSION}"
           fi
 
+      - name: Prepare changelog release notes
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          npm run release:notes > "$RUNNER_TEMP/financial-fns-release-notes.md"
+
       - name: Publish package
         if: steps.version.outputs.publish == 'true'
         run: npm publish --access public --provenance
+
+      - name: Verify published package evidence
+        if: steps.version.outputs.publish == 'true'
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if npm run release:verify; then
+              exit 0
+            fi
+            echo "npm registry evidence is not available yet (attempt ${attempt}/6)"
+            sleep 10
+          done
+          exit 1
 
       - name: Create GitHub release
         if: steps.version.outputs.publish == 'true'
@@ -122,5 +182,5 @@ jobs:
           gh release create "v${{ steps.version.outputs.version }}" \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --generate-notes \
+            --notes-file "$RUNNER_TEMP/financial-fns-release-notes.md" \
             --title "v${{ steps.version.outputs.version }}"

@@ -1,7 +1,9 @@
 import { Decimal, DecimalLike } from './decimal'
 
+/** Strategy for selecting a root when an equation has multiple solutions. */
 export type RootSelection = 'first' | 'lowest' | 'highest' | 'all'
 
+/** Solver tolerance, iteration and root-selection options. */
 export interface FunctionOptions {
 	readonly tolerance?: {
 		readonly absolute: DecimalLike
@@ -12,6 +14,7 @@ export interface FunctionOptions {
 	readonly rootSelection?: RootSelection
 }
 
+/** Structured result returned by strict and solver financial APIs. */
 export interface SolverResult {
 	readonly converged: boolean
 	readonly iterations: number
@@ -27,6 +30,11 @@ export interface SolverResult {
 }
 
 export type SolverFunction = (rate: Decimal) => Decimal
+
+const SOLVER_DOMAIN_LOWER = '-0.999999'
+const SOLVER_DOMAIN_UPPER = '10'
+/** 1.x scan interval count; audit tuning, not a guarantee against missed roots. */
+const SOLVER_SCAN_INTERVALS = 32
 
 const toIterations = (options?: FunctionOptions): number =>
 	options?.maxIterations && Number.isSafeInteger(options.maxIterations)
@@ -47,6 +55,8 @@ const relativeTolerance = (options?: FunctionOptions): Decimal =>
 
 /**
  * Finds one root by bisection within an existing sign-changing bracket.
+ * Absolute tolerance is a residual magnitude; relative tolerance is multiplied
+ * by the bracket scale. Both units are decimal magnitudes and default to 1e-10.
  * @param evaluate Financial equation whose root is being calculated.
  * @param lower Lower bracket bound.
  * @param upper Upper bracket bound.
@@ -123,7 +133,7 @@ export const bisect = (
 		if (midpointValue.isNaN() || midpointValue.isInfinite()) {
 			return {
 				converged: false,
-				iterations,
+				iterations: iterations + 1,
 				residual: 'NaN',
 				root: null,
 				roots: [],
@@ -172,6 +182,9 @@ export const bisect = (
 
 /**
  * Searches the financial rate domain for sign-changing roots.
+ * The 1.x scan domain is [-0.999999, 10], divided into 32 intervals. These are
+ * compatibility tuning values, not unlimited guarantees against missed roots.
+ * `maxIterations` is the per-bracket bisection limit and defaults to 50.
  * @param evaluate Financial equation whose roots are being calculated.
  * @param options Root selection, initial guess and solver limits.
  * @returns A structured result containing all found roots and the selected root.
@@ -181,11 +194,12 @@ export const findRoots = (
 	options?: FunctionOptions,
 ): SolverResult => {
 	const maxIterations = toIterations(options)
-	const lower = new Decimal('-0.999999')
-	const upper = new Decimal(10)
-	const intervals = 32
+	const lower = new Decimal(SOLVER_DOMAIN_LOWER)
+	const upper = new Decimal(SOLVER_DOMAIN_UPPER)
+	const intervals = SOLVER_SCAN_INTERVALS
 	const step = upper.minus(lower).div(intervals)
 	const roots: number[] = []
+	let solverIterations = 0
 	let previous = lower
 	let previousValue = evaluate(previous)
 
@@ -217,11 +231,20 @@ export const findRoots = (
 				...options,
 				maxIterations,
 			})
-			/* v8 ignore next -- defensive branch for a failed inner bisection */
 			if (result.converged && result.root !== null) {
-				const value = new Decimal(result.root).toNumber()
-				roots.push(value)
+				const residual = new Decimal(result.residual)
+				const bracketResidual = previousValue.abs().lessThan(currentValue.abs())
+					? previousValue.abs()
+					: currentValue.abs()
+				if (
+					residual.isFinite() &&
+					residual.abs().lessThanOrEqualTo(bracketResidual)
+				) {
+					const value = new Decimal(result.root).toNumber()
+					roots.push(value)
+				}
 			}
+			solverIterations += result.iterations
 		}
 		previous = current
 		previousValue = currentValue
@@ -231,7 +254,7 @@ export const findRoots = (
 	if (sortedRoots.length === 0) {
 		return {
 			converged: false,
-			iterations: 0,
+			iterations: solverIterations,
 			residual: 'NaN',
 			root: null,
 			roots: [],
@@ -251,7 +274,7 @@ export const findRoots = (
 
 	return {
 		converged: true,
-		iterations: maxIterations,
+		iterations: solverIterations,
 		residual: evaluate(new Decimal(selected)).abs().toNumber(),
 		root: selected,
 		roots: sortedRoots,

@@ -17,6 +17,14 @@ Is this a bug report?
 
 <!-- Describe a sequence of steps that anybody can repeat to see the issue. -->
 
+For numerical bugs, include:
+
+- The exact formula or financial convention used.
+- All inputs and units, including signs, dates and rounding or payment timing.
+- The expected result and its precision or tolerance.
+- An independent reference source, such as a standard, spreadsheet
+  implementation, published example or conformance vector.
+
 ## Reproducible Demo
 
 <!-- Creating a bug demo will help speed up the process of resolving the issue. -->

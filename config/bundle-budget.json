@@ -1,0 +1,7 @@
+{
+	"limitBytes": 56320,
+	"bundles": {
+		"dist/index.mjs": 56320,
+		"dist/index.cjs": 56320
+	}
+}

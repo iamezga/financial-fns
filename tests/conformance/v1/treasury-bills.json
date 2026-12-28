@@ -1,0 +1,23 @@
+{
+	"source": "Internal conformance vectors for actual-day Treasury-bill yields",
+	"conventions": {
+		"settlement": "UTC settlement date",
+		"maturity": "UTC maturity date",
+		"redemptionValue": "100 price units",
+		"discount": "(100 - price) / 100 * basis / 91",
+		"investment": "(100 - price) / price * basis / 91",
+		"moneyMarket": "(100 - price) / price * 360 / 91"
+	},
+	"vectors": [
+		{
+			"settlement": "2024-01-01",
+			"maturity": "2024-04-01",
+			"price": 98,
+			"discount360": 0.07912087912087912,
+			"discount365": 0.08021978021978021,
+			"investment360": 0.08073559093967256,
+			"investment365": 0.08185691859161245,
+			"moneyMarket360": 0.08073559093967256
+		}
+	]
+}

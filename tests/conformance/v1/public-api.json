@@ -1,0 +1,29 @@
+{
+	"source": "Public API conformance vectors for deterministic compatibility behavior",
+	"vectors": {
+		"npv-period-zero": {
+			"cashFlows": [-100, 50, 50],
+			"rate": 0.1,
+			"expected": -13.22314049586777
+		},
+		"npv-period-one": {
+			"cashFlows": [-100, 50, 50],
+			"rate": 0.1,
+			"expected": -12.021036814425258
+		},
+		"xnpv-actual-365": {
+			"cashFlows": [-100, 110],
+			"dates": ["2024-01-01", "2025-01-01"],
+			"rate": 0.1,
+			"expected": -0.026108969043889374
+		},
+		"annuity-zero-rate": {
+			"pmt": -1000,
+			"pv": 12000,
+			"periods": 12,
+			"rate": 0,
+			"expectedPayment": -1000,
+			"expectedPresentValue": 12000
+		}
+	}
+}

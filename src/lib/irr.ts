@@ -1,37 +1,32 @@
 import { Decimal } from '../core/decimal'
 import { FinancialError } from '../core/errors'
 import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
-import { assertCashFlow, assertFiniteNumber } from '../core/validation'
+import { assertCashFlow, assertRateAboveMinusOne } from '../core/validation'
 import { CashFlow } from '../types'
 
 /**
  * ### Internal Rate of Return (IRR)
  *
- * **Excel**:
- * - =IRR (English)
- * - =TIR (Spanish)
+ * Calculates the periodic rate that sets the present value of a recurring
+ * investment schedule to zero. Negative values are payments or outlays and
+ * positive values are proceeds or receipts. The returned rate has the same
+ * period as the cash-flow schedule.
  *
- * Returns the internal rate of return for a series of cash flows represented by the numbers in values.
- * These cash flows do not have to be even, as they would be for an annuity.
- * However, the cash flows must occur at regular intervals, such as monthly or annually.
- * The internal rate of return is the interest rate received for an investment consisting of
- * payments (negative values) and income (positive values) that occur at regular periods.
- * - Reference: [Microsoft Support - IRR Function](https://support.microsoft.com/en-us/office/irr-function-64925eaa-9988-495b-b290-3ad0c163c1bc)
- *
- * @param cashFlow
- * @param guess
- * @returns
+ * @param cashFlow Ordered periodic cash flows. Requires at least two values
+ * and both negative and positive signs.
+ * @param guess Initial estimate for the periodic rate. It must be finite and
+ * greater than -1.
+ * @param options Absolute/relative tolerance and root-search limits.
+ * @returns A structured solver result. Invalid domains throw `FinancialError`.
  * @example
  * ```ts
- * const cashflow = [ -112, 44.05, 41.81, 39.57 ]
- * const IRR_FinancialFns = irr(cashflow) //  0.05995620665655559
- * const IRR_Excel = 0.05995620665637970 // =IRR(range)
- *
- * // Check with NPV with IRR as rate the result must be 0 (zero)
- * const NPVWithIRR_FinancialFns = npv(cashflow, irr(cashflow)) // approximately 0
- * const NPVWithIRR_Excel = 0.00000000003377
- *
+ * // 112 currency units invested today and four annual proceeds.
+ * const cashFlows = [-112, 44.05, 41.81, 39.57]
+ * const periodicRate = irr(cashFlows)
+ * npv(cashFlows, periodicRate) // approximately 0
  * ```
+ * Excel compatibility: `=IRR(range, guess)` in English or `=TIR(range, guess)`
+ * in Spanish may verify a fixture with matching periods and signs.
  */
 export const irrStrict = (
 	cashFlow: readonly number[],
@@ -46,14 +41,7 @@ export const irrStrict = (
 			{ length: cashFlow.length },
 		)
 	}
-	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
-	if (guess <= -1) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'IRR guess must be greater than -1',
-			{ guess },
-		)
-	}
+	assertRateAboveMinusOne(guess, 'guess')
 	if (
 		!cashFlow.some(value => value < 0) ||
 		!cashFlow.some(value => value > 0)

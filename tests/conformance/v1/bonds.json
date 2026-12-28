@@ -1,0 +1,22 @@
+{
+	"source": "Internal conformance vectors for deterministic semiannual bond calculations",
+	"conventions": {
+		"couponRate": "annual decimal coupon rate",
+		"couponFrequency": "coupons per year",
+		"yieldRate": "nominal annual decimal yield",
+		"redemptionValue": "100 price units",
+		"dayCountConvention": "actual/365-fixed"
+	},
+	"vectors": [
+		{
+			"settlement": "2024-07-01",
+			"maturity": "2026-01-01",
+			"couponRate": 0.05,
+			"couponFrequency": 2,
+			"yieldRate": 0.08,
+			"accruedInterest": 0,
+			"dirtyPrice": 95.8373634501593,
+			"cleanPrice": 95.8373634501593
+		}
+	]
+}

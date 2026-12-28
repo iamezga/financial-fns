@@ -26,4 +26,12 @@ describe('nper', () => {
 	it('Should return 252.8068518 periods (Excel) - without future value', () => {
 		expect(nper(0.065 / 12, -2000, 275000)).toBeCloseTo(252.8068518)
 	})
+	it('returns NaN for invalid finite and timing domains', () => {
+		expect(nper(-1, -100, -1000)).toBeNaN()
+		expect(nper(Infinity, -100, -1000)).toBeNaN()
+		expect(nper(0.1, Infinity, -1000)).toBeNaN()
+		expect(nper(0.1, -100, NaN)).toBeNaN()
+		expect(nper(0.1, -100, -1000, NaN)).toBeNaN()
+		expect(nper(0.1, -100, -1000, 10000, 2)).toBeNaN()
+	})
 })

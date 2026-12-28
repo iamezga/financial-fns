@@ -1,0 +1,19 @@
+{
+	"source": "Internal conformance vectors for deterministic cash-flow helpers",
+	"conventions": {
+		"tolerance": "absolute plus relative times max absolute value",
+		"signChanges": "zero values ignored; adjacent non-zero sign transitions counted",
+		"cumulative": "running sum in original period order"
+	},
+	"vectors": [
+		{
+			"left": [-100, 50, 50],
+			"right": [-100.0000000005, 50, 50],
+			"tolerance": { "absolute": "1e-9", "relative": "1e-12" },
+			"equal": true,
+			"cashFlow": [-100, 0, 50, 20, -10, -5, 100],
+			"signChanges": 3,
+			"cumulative": [-100, -100, -50, -30, -40, -45, 55]
+		}
+	]
+}

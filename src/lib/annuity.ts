@@ -1,7 +1,12 @@
 import { Decimal } from '../core/decimal'
 import { FinancialError } from '../core/errors'
-import { assertFiniteNumber } from '../core/validation'
+import {
+	assertFiniteNumber,
+	assertPositiveInteger,
+	assertRateAboveMinusOne,
+} from '../core/validation'
 
+/** `0` selects end-of-period payments; `1` selects beginning-of-period payments. */
 export type DueDate = 0 | 1
 
 /**
@@ -13,20 +18,8 @@ export const assertAnnuityArguments = (
 	totalPeriods: number,
 	dueDateType: number,
 ): void => {
-	assertFiniteNumber(rate, 'INVALID_RATE', 'rate')
-	if (rate <= -1) {
-		throw new FinancialError('INVALID_RATE', 'rate must be greater than -1', {
-			rate,
-		})
-	}
-	assertFiniteNumber(totalPeriods, 'INVALID_PERIOD', 'totalPeriods')
-	if (!Number.isInteger(totalPeriods) || totalPeriods < 1) {
-		throw new FinancialError(
-			'INVALID_PERIOD',
-			'totalPeriods must be a positive integer',
-			{ totalPeriods },
-		)
-	}
+	assertRateAboveMinusOne(rate, 'rate')
+	assertPositiveInteger(totalPeriods, 'totalPeriods')
 	if (dueDateType !== 0 && dueDateType !== 1) {
 		throw new FinancialError('INVALID_NUMBER', 'dueDateType must be 0 or 1', {
 			dueDateType,

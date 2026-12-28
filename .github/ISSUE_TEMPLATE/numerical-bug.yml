@@ -1,0 +1,72 @@
+name: Numerical bug
+description: Report an incorrect or ambiguous financial calculation
+title: '[Numerical bug]: '
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include enough detail for another contributor to reproduce the result
+        and verify it against an independent public reference.
+
+  - type: textarea
+    id: formula
+    attributes:
+      label: Formula and financial convention
+      description: Describe the formula and the convention used.
+      placeholder: Include units, signs, payment timing, day count, rounding and precision.
+    validations:
+      required: true
+
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Inputs
+      description: Provide the exact inputs, including dates and arrays.
+      placeholder: |
+        values:
+        rate:
+        dates:
+        options:
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected value
+      description: Provide the expected output and acceptable tolerance or precision.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the observed value or error and the code or API used.
+    validations:
+      required: true
+
+  - type: input
+    id: reference
+    attributes:
+      label: Independent reference source
+      description: Link a standard, spreadsheet implementation, published example or conformance vector.
+      placeholder: https://...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Provide minimal, runnable steps or code.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include package version, Node.js version, platform and runtime.

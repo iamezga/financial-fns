@@ -4,24 +4,38 @@ import { findRoots, FunctionOptions, SolverResult } from '../core/solvers'
 import {
 	assertAscendingDates,
 	assertCashFlow,
-	assertFiniteNumber,
+	assertRateAboveMinusOne,
 } from '../core/validation'
 import { CashFlow } from '../types'
 import { NATURAL_YEAR_IN_DAYS } from './constants'
 import { dayCountByDate } from './dayCountByDate'
 
 /**
- * Calculates XIRR using the compatibility API.
- * **Excel:** `=XIRR(cashFlow, dates, guess)`.
- * Returns the internal rate of return for a schedule that is not necessarily periodic.
+ * Calculates the annualized internal return for dated cash flows that need not
+ * occur at regular intervals. Negative values are investments or payments;
+ * positive values are proceeds or receipts.
+ * Excel names such as `XIRR` or `TIR.NO.PER` are compatibility references only.
  * @param cashFlow Cash flows paired one-to-one with `dates`.
  * @param dates Ascending, unique dates for the cash flows.
  * @param guess Initial estimate for the annualized rate.
  * @returns The selected converged root, or `NaN` for invalid input or no convergence.
+ * @example
+ * ```ts
+ * // An investment dated January 1 with proceeds on specific later dates.
+ * const cashFlows = [-10000, 2750, 4250, 3250, 2750]
+ * const dates = [
+ *   new Date('2008-01-01'),
+ *   new Date('2008-03-01'),
+ *   new Date('2008-10-30'),
+ *   new Date('2009-02-15'),
+ *   new Date('2009-04-01'),
+ * ]
+ * xirr(cashFlows, dates) // 0.3733625335188315
+ * ```
  */
 export const xirr = (
 	cashFlow: CashFlow,
-	dates: Date[],
+	dates: readonly Date[],
 	guess: number = 0.1,
 ): number => {
 	try {
@@ -42,6 +56,22 @@ export const xirr = (
  * @param guess Initial estimate for the annualized rate.
  * @param options Absolute/relative tolerance and root-search limits.
  * @returns A `SolverResult` describing convergence and selected roots.
+ * @example
+ * ```ts
+ * // Use the strict variant when status and invalid-domain details are required.
+ * const result = xirrStrict(
+ *   [-10000, 2750, 4250, 3250, 2750],
+ *   [
+ *     new Date('2008-01-01'),
+ *     new Date('2008-03-01'),
+ *     new Date('2008-10-30'),
+ *     new Date('2009-02-15'),
+ *     new Date('2009-04-01'),
+ *   ],
+ * )
+ * result.status // 'converged'
+ * result.root // 0.3733625335188315
+ * ```
  */
 export const xirrStrict = (
 	cashFlow: readonly number[],
@@ -64,13 +94,7 @@ export const xirrStrict = (
 		)
 	}
 	assertAscendingDates(dates)
-	assertFiniteNumber(guess, 'INVALID_RATE', 'guess')
-	if (guess <= -1) {
-		throw new FinancialError(
-			'INVALID_RATE',
-			'XIRR guess must be greater than -1',
-		)
-	}
+	assertRateAboveMinusOne(guess, 'guess')
 	if (
 		!cashFlow.some(value => value < 0) ||
 		!cashFlow.some(value => value > 0)

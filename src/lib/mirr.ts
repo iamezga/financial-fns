@@ -1,5 +1,5 @@
 import { Decimal } from '../core/decimal'
-import { assertCashFlow } from '../core/validation'
+import { assertCashFlow, assertRateAboveMinusOne } from '../core/validation'
 import { FinancialError } from '../core/errors'
 
 /**
@@ -16,17 +16,8 @@ export const mirr = (
 ): number => {
 	try {
 		assertCashFlow(cashFlows)
-		if (
-			!Number.isFinite(financeRate) ||
-			!Number.isFinite(reinvestRate) ||
-			financeRate <= -1 ||
-			reinvestRate <= -1
-		) {
-			throw new FinancialError(
-				'INVALID_RATE',
-				'Finance and reinvestment rates must be finite and greater than -1',
-			)
-		}
+		assertRateAboveMinusOne(financeRate, 'financeRate')
+		assertRateAboveMinusOne(reinvestRate, 'reinvestRate')
 		let positiveCount = 0
 		let negativeCount = 0
 		let negativePresentValue = new Decimal(0)

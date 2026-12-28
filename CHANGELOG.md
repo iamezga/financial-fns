@@ -2,6 +2,34 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## 1.1.0 - 2026-12-28
+
+### Added
+
+- Bond pricing and yield calculations.
+- Treasury-bill discount and yield calculations.
+- Loan balance, payment, interest and balloon helpers.
+- Cash-flow equality, cumulative and discounted helpers.
+- Strict NPV, XNPV and solver APIs.
+- UTC calendar and configurable day-count conventions.
+- Decimal, money formatting and named rounding APIs.
+- VitePress documentation and GitHub Pages deployment.
+- Numerical issue templates and conformance reference guidance.
+
+### Changed
+
+- Expanded API documentation and compatibility contracts.
+- Added package provenance verification and release evidence.
+- Replaced external decimal-library usage with the internal `Decimal`
+  implementation.
+- Preserved all existing 1.x exports and legacy `number`/`NaN` behavior.
+
+### Quality
+
+- Added 100% coverage policy, API Extractor, mutation and property tests.
+- Added package smoke tests, bundle budgets, Node.js policy and benchmarks.
+- Added security and dependency review automation.
+
 ## 1.0.0
 
 ### Release

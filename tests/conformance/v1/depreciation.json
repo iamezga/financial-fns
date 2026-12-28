@@ -1,0 +1,54 @@
+{
+	"source": "Internal conformance vectors for deterministic depreciation edge cases",
+	"conventions": {
+		"period": "one-based for SLN/SYD/DB/DDB; zero-based range for VDB",
+		"salvageFloor": "depreciation is capped so the balance does not fall below salvage",
+		"month": "DB first-year months from 1 through 12",
+		"vdb": "inclusive range, with optional straight-line switch"
+	},
+	"vectors": [
+		{
+			"name": "straight-line",
+			"cost": 1000,
+			"salvage": 100,
+			"life": 5,
+			"period": 1,
+			"expected": 180
+		},
+		{
+			"name": "sum-of-years-digits",
+			"cost": 1000,
+			"salvage": 100,
+			"life": 5,
+			"period": 5,
+			"expected": 60
+		},
+		{
+			"name": "double-declining-balance",
+			"cost": 100,
+			"salvage": 20,
+			"life": 5,
+			"period": 5,
+			"expected": 0
+		},
+		{
+			"name": "salvage-equals-cost",
+			"cost": 100,
+			"salvage": 100,
+			"life": 5,
+			"period": 1,
+			"expected": 0
+		},
+		{
+			"name": "vdb-no-switch",
+			"cost": 100,
+			"salvage": 20,
+			"life": 5,
+			"startPeriod": 0,
+			"endPeriod": 5,
+			"factor": 2,
+			"noSwitch": true,
+			"expected": 80
+		}
+	]
+}

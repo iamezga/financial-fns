@@ -23,6 +23,13 @@ To check an item, place an "x" in the box like so: `- [x] Tests`
 
 - [ ] Tests
 - [ ] Documentation
+- [ ] Compatibility
+- [ ] Golden fixtures
+
+For formula or numerical changes, include the exact convention, units, sign
+and rounding behavior, plus independent golden fixtures and reference sources.
+For API changes, list legacy and strict behavior, declaration impact and
+backward-compatibility evidence.
 
 <!--
 Any additional comments? Thank you for contributing!

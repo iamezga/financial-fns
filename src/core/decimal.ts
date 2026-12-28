@@ -10,7 +10,23 @@ type DecimalState =
 	| { readonly kind: 'nan' }
 	| { readonly kind: 'infinite'; readonly negative: boolean }
 
-const PRECISION = 40
+/**
+ * Fixed decimal working precision used for division and transcendental state.
+ * It is an implementation budget, not a public unlimited-precision promise.
+ */
+const DECIMAL_WORKING_PRECISION = 40
+
+/**
+ * Maximum number of terms or odd divisors in the transcendental series loops.
+ * Unit: series terms/iterations.
+ */
+const TRANSCENDENTAL_SERIES_LIMIT = 200
+
+/**
+ * Increment threshold at which logarithmic and exponential series stop.
+ * Unit: absolute decimal magnitude.
+ */
+const TRANSCENDENTAL_CONVERGENCE_EXPONENT = DECIMAL_WORKING_PRECISION - 2
 
 const pow10 = (exponent: number): bigint => 10n ** BigInt(exponent)
 
@@ -103,6 +119,15 @@ const roundQuotient = (numerator: bigint, denominator: bigint): bigint => {
 /**
  * Internal arbitrary-precision decimal implementation backed by integers.
  * Supports exact parsing and deterministic financial arithmetic.
+ *
+ * Public exact-number consumers should use `DecimalLike` inputs and keep
+ * `toString()` as the canonical exact representation. `toNumber()` is an
+ * explicit compatibility conversion and may lose precision or overflow.
+ * @param value Exact string, number, bigint or Decimal input.
+ * @example
+ * ```ts
+ * new Decimal('0.1').add('0.2').toString() // '0.3'
+ * ```
  */
 export class Decimal {
 	readonly state: DecimalState
@@ -209,7 +234,7 @@ export class Decimal {
 			scale: number
 		}
 		const scaleDifference = divisor.scale - numerator.scale
-		const quotientScale = PRECISION + scaleDifference
+		const quotientScale = DECIMAL_WORKING_PRECISION + scaleDifference
 		const coefficient =
 			quotientScale >= 0
 				? roundQuotient(
@@ -220,7 +245,7 @@ export class Decimal {
 						numerator.coefficient,
 						divisor.coefficient * pow10(-quotientScale),
 					)
-		return Decimal.fromFinite(coefficient, PRECISION)
+		return Decimal.fromFinite(coefficient, DECIMAL_WORKING_PRECISION)
 	}
 
 	pow(exponent: DecimalLike): Decimal {
@@ -230,9 +255,6 @@ export class Decimal {
 		}
 		if (this.isZero()) {
 			return exponentDecimal.isZero() ? new Decimal(1) : new Decimal(0)
-		}
-		if (this.isNegative()) {
-			return new Decimal('NaN')
 		}
 		if (exponentDecimal.isInteger()) {
 			const integerExponent = Number(exponentDecimal.toString())
@@ -259,6 +281,9 @@ export class Decimal {
 			return result
 		}
 
+		if (this.isNegative()) {
+			return new Decimal('NaN')
+		}
 		return this.naturalLogarithm().mul(exponentDecimal).exp()
 	}
 
@@ -303,7 +328,7 @@ export class Decimal {
 		const ySquared = y.mul(y)
 		let term = y
 		let sum = y
-		for (let divisor = 3; divisor < 200; divisor += 2) {
+		for (let divisor = 3; divisor < TRANSCENDENTAL_SERIES_LIMIT; divisor += 2) {
 			term = term.mul(ySquared)
 			const next = term.div(divisor)
 			const previous = sum
@@ -312,7 +337,7 @@ export class Decimal {
 				sum
 					.minus(previous)
 					.abs()
-					.lessThan(`1e-${PRECISION - 2}`)
+					.lessThan(`1e-${TRANSCENDENTAL_CONVERGENCE_EXPONENT}`)
 			) {
 				break
 			}
@@ -327,7 +352,7 @@ export class Decimal {
 		const ySquared = y.mul(y)
 		let term = y
 		let sum = y
-		for (let divisor = 3; divisor < 200; divisor += 2) {
+		for (let divisor = 3; divisor < TRANSCENDENTAL_SERIES_LIMIT; divisor += 2) {
 			term = term.mul(ySquared)
 			const previous = sum
 			sum = sum.add(term.div(divisor))
@@ -335,7 +360,7 @@ export class Decimal {
 				sum
 					.minus(previous)
 					.abs()
-					.lessThan(`1e-${PRECISION - 2}`)
+					.lessThan(`1e-${TRANSCENDENTAL_CONVERGENCE_EXPONENT}`)
 			) {
 				break
 			}
@@ -358,7 +383,7 @@ export class Decimal {
 
 		let term = new Decimal(1)
 		let sum = new Decimal(1)
-		for (let index = 1; index < 200; index += 1) {
+		for (let index = 1; index < TRANSCENDENTAL_SERIES_LIMIT; index += 1) {
 			term = term.mul(remainder).div(index)
 			const previous = sum
 			sum = sum.add(term)
@@ -366,7 +391,7 @@ export class Decimal {
 				sum
 					.minus(previous)
 					.abs()
-					.lessThan(`1e-${PRECISION - 2}`)
+					.lessThan(`1e-${TRANSCENDENTAL_CONVERGENCE_EXPONENT}`)
 			) {
 				break
 			}

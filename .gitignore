@@ -11,6 +11,12 @@ build/
 
 # Test and debugging artifacts
 coverage/
+.stryker-tmp/
+reports/mutation/
+reports/bundle-size.json
+reports/benchmark.json
+reports/benchmark-comparison.json
+reports/security-audit.json
 .vitest/
 test-results/
 playwright-report/
@@ -37,6 +43,11 @@ pnpm-debug.log*
 .eslintcache
 .prettier-cache
 .codebase-memory/
+temp/
+
+# VitePress generated output and caches
+docs/.vitepress/cache/
+docs/.vitepress/dist/
 
 # Editors and IDEs
 .vscode/*

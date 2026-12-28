@@ -14,4 +14,18 @@ describe('FVSCHEDULE', () => {
 	it('Should be 1.33089 (excel)', () => {
 		expect(fvSchedule(1, [0.09, 0.11, 0.1])).toBe(1.33089)
 	})
+	it('returns NaN for non-finite principal or rates', () => {
+		expect(fvSchedule(Infinity, [0.1])).toBeNaN()
+		expect(fvSchedule(100, [0.1, Infinity])).toBeNaN()
+		expect(fvSchedule(100, [0.1, NaN])).toBeNaN()
+		expect(fvSchedule(1e308, [1e308])).toBeNaN()
+	})
+
+	it('accepts frozen schedules without mutation', () => {
+		const schedule = Object.freeze([0.02, 0.05, 0.03])
+		const snapshot = [...schedule]
+
+		expect(fvSchedule(336, schedule)).toBe(370.65168)
+		expect(schedule).toEqual(snapshot)
+	})
 })

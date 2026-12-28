@@ -1,6 +1,6 @@
 {
 	"name": "financial-fns",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"type": "module",
 	"description": "Dependency-free TypeScript financial functions with exact decimal arithmetic for loans, cash flows, annuities, bonds and calendars",
 	"main": "dist/index.cjs",

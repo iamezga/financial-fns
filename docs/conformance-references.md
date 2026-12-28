@@ -63,7 +63,8 @@ can inform a fixture but should not be the sole source for a contested result.
 ## Existing conformance vectors
 
 The repository maintains public golden vectors under
-[`tests/conformance/v1/`](../tests/conformance/v1/). The JSON files currently
+[`tests/conformance/v1/`](https://github.com/iamezga/financial-fns/tree/main/tests/conformance/v1).
+The JSON files currently
 provide internal, deterministic vectors and public compatibility vectors. A new
 or revised fixture should add its independent source and edition metadata when
 the existing schema can represent that information. Do not silently replace a

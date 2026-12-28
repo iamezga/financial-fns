@@ -44,6 +44,10 @@ pnpm-debug.log*
 .codebase-memory/
 temp/
 
+# VitePress generated output and caches
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+
 # Editors and IDEs
 .vscode/*
 .idea/

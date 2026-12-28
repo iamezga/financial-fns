@@ -2,6 +2,18 @@
 
 ## Quality gates
 
+Documentation uses VitePress as a development dependency. Its generated output
+and caches are kept under `docs/.vitepress/` and are excluded from the npm
+package tarball.
+
+Use the following commands for local documentation work:
+
+```sh
+npm run docs:dev
+npm run docs:build
+npm run docs:preview
+```
+
 Package dependency policy: the published package must have no runtime
 dependencies. Development tooling may use pinned or audited dependencies, but
 these tools must not be required to import or execute `financial-fns`.

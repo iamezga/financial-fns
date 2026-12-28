@@ -67,32 +67,35 @@ console.log(result.status, result.root)
 Runnable browser, ESM and CommonJS examples are available in
 [`examples/`](./examples).
 
+The complete documentation is published at
+[GitHub Pages](https://iamezga.github.io/financial-fns/).
+
 ## Documentation
 
 ### Public contracts
 
-- [Financial semantics](./docs/financial-semantics.md) - units, signs, precision,
+- [Financial semantics](https://iamezga.github.io/financial-fns/financial-semantics) - units, signs, precision,
   cash-flow models and date behavior.
-- [Financial conventions](./docs/conventions.md) - payment timing, cash-flow
+- [Financial conventions](https://iamezga.github.io/financial-fns/conventions) - payment timing, cash-flow
   timing, day counts, rounding and multiple roots.
-- [API contracts](./docs/api-contracts.md) - legacy and strict behavior,
+- [API contracts](https://iamezga.github.io/financial-fns/api-contracts) - legacy and strict behavior,
   migration contracts and compatibility matrices.
-- [Error handling](./docs/error-handling.md) - `FinancialError` codes and
+- [Error handling](https://iamezga.github.io/financial-fns/error-handling) - `FinancialError` codes and
   strict-domain behavior.
-- [API stability](./docs/api-stability.md) - public API and SemVer policy.
-- [Deprecation policy](./docs/deprecation-policy.md) - public API removal rules.
-- [Migration guide](./docs/migration.md) - upgrading and using legacy/strict
+- [API stability](https://iamezga.github.io/financial-fns/api-stability) - public API and SemVer policy.
+- [Deprecation policy](https://iamezga.github.io/financial-fns/deprecation-policy) - public API removal rules.
+- [Migration guide](https://iamezga.github.io/financial-fns/migration) - upgrading and using legacy/strict
   APIs together.
 
 ### API and examples
 
-- [API reference](./docs/api-reference.md) - public function groups and
+- [API reference](https://iamezga.github.io/financial-fns/api-reference) - public function groups and
   signatures.
-- [Decimal and money guide](./docs/decimal-and-money.md) - exact arithmetic,
+- [Decimal and money guide](https://iamezga.github.io/financial-fns/decimal-and-money) - exact arithmetic,
   rounding and presentation.
-- [Conformance references](./docs/conformance-references.md) - supported
+- [Conformance references](https://iamezga.github.io/financial-fns/conformance-references) - supported
   spreadsheets, standards and independent fixture sources.
-- [Comparisons](./docs/comparisons.md) - alternatives and explicit scope limits.
+- [Comparisons](https://iamezga.github.io/financial-fns/comparisons) - alternatives and explicit scope limits.
 - [Canonical declarations](./etc/financial-fns.api.md) - API Extractor snapshot.
 
 ### Quality and releases

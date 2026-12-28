@@ -3,7 +3,6 @@
 	"version": "1.0.0",
 	"type": "module",
 	"description": "Dependency-free TypeScript financial functions with exact decimal arithmetic for loans, cash flows, annuities, bonds and calendars",
-	"dependencies": {},
 	"main": "dist/index.cjs",
 	"module": "dist/index.mjs",
 	"types": "dist/index.d.ts",
@@ -48,6 +47,9 @@
 		"release:check": "node scripts/release.mjs --check",
 		"release:notes": "node scripts/release.mjs --notes",
 		"release:verify": "node scripts/release.mjs --check --published",
+		"docs:dev": "vitepress dev docs",
+		"docs:build": "vitepress build docs",
+		"docs:preview": "vitepress preview docs",
 		"prepublishOnly": "npm run build"
 	},
 	"repository": {
@@ -105,6 +107,7 @@
 		"tsup": "^9.0.0",
 		"typescript": "^5.9.3",
 		"typescript-eslint": "^8.77.0",
+		"vitepress": "^1.6.4",
 		"vitest": "^5.1.2"
 	},
 	"commitlint": {

@@ -1,8 +1,9 @@
 # API reference
 
 The canonical declarations are generated in
-[etc/financial-fns.api.md](../etc/financial-fns.api.md). API Extractor verifies
-the root export and public signatures; this page provides a navigational summary.
+[etc/financial-fns.api.md](https://github.com/iamezga/financial-fns/blob/main/etc/financial-fns.api.md).
+API Extractor verifies the root export and public signatures; this page provides
+a navigational summary.
 
 ## Annuities and time value
 

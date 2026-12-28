@@ -35,7 +35,10 @@ try {
 		},
 	)
 	const packOutputJson = JSON.parse(packOutput)
-	const packResult = packOutputJson['financial-fns']
+	const packResult = Array.isArray(packOutputJson)
+		? (packOutputJson.find(entry => entry.name === 'financial-fns') ??
+			packOutputJson[0])
+		: (packOutputJson['financial-fns'] ?? packOutputJson)
 	if (!packResult?.filename) {
 		throw new Error('npm pack did not report the financial-fns tarball')
 	}

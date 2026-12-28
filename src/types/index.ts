@@ -1,5 +1,3 @@
-import { FREQUENCIES } from '../lib'
-
 /**
  * create enum type from object values
  * @example
@@ -21,7 +19,7 @@ export type CashFlow = readonly number[]
 /** Ordered cash-flow transactions paired one-to-one with dates. */
 export type CashFlowXirr = readonly CashFlowTransaction[]
 /** Supported recurring frequency names. */
-export type Frequency = ValueOf<typeof FREQUENCIES>
+export type Frequency = 7 | 14 | 1 | 2 | 3 | 4 | 6 | 12
 /** Last-day-of-month values accepted by date helpers. */
 export type LastDateOfMonth = 28 | 29 | 30 | 31
 /** String-indexed dynamic object shape. */

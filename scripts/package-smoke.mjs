@@ -16,12 +16,13 @@ const consumerRoot = join(
 	tmpdir(),
 	`financial-fns-consumer-${process.pid}-${Date.now()}`,
 )
+const npmExecutable = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 
 mkdirSync(consumerRoot, { recursive: true })
 
 try {
 	const packOutput = execFileSync(
-		'npm',
+		npmExecutable,
 		['pack', '--json', '--pack-destination', consumerRoot],
 		{
 			cwd: repositoryRoot,
@@ -61,7 +62,7 @@ try {
 	)
 
 	execFileSync(
-		'npm',
+		npmExecutable,
 		['install', '--ignore-scripts', '--offline', tarballPath],
 		{
 			cwd: consumerRoot,

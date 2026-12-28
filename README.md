@@ -674,6 +674,31 @@ const result2 = round(135.15366007, 4)
 console.log(result2) // 135.1537
 ```
 
+## ROADMAP
+
+The next loan and credit capabilities are planned as backward-compatible,
+standards-based primitives. Each function will require its financial
+conventions to be explicit rather than silently inferred.
+
+- [ ] Nominal/effective and periodic rate conversions
+- [ ] Interest accrued by period or day
+- [ ] French amortization and EMI-level payments
+- [ ] German amortization and fixed-principal schedules
+- [ ] Bullet and interest-only payment schedules
+- [ ] Payment calendars, irregular periods and business-day adjustments
+- [ ] Principal/interest allocation and loan balances
+- [ ] Prepayments and schedule recalculation policies
+- [ ] Grace periods and delinquency calculations
+- [ ] Revolving credit, card statements and minimum payments
+- [ ] Leasing with residual value
+- [ ] Variable-rate loans with indices, floors and caps
+- [ ] Financed fees, insurance and other associated costs
+- [ ] Jurisdiction-specific TCEA/TAE/APR profiles
+
+Dates, currencies, rounding, payment timing, day-count bases, holiday calendars
+and payment-application order will be documented and configurable. Regulatory
+profiles will remain separate from generic financial calculations.
+
 ## Migration to 1.0
 
 Version 1.0.0 is the API compatibility baseline. Existing flat imports from

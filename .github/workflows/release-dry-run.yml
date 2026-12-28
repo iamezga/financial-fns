@@ -1,0 +1,45 @@
+name: Release dry run
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify release artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Release readiness
+        run: npm run release:check
+
+      - name: Node.js policy
+        run: npm run lts:check
+
+      - name: Security audit
+        run: npm run security:check
+
+      - name: Public API
+        run: npm run api:check
+
+      - name: Bundle size
+        run: npm run bundle:check
+
+      - name: Package smoke
+        run: npm run package:smoke
+
+      - name: Show changelog release notes
+        run: npm run release:notes

@@ -898,6 +898,17 @@ Benchmark results are observations for the reported environment. They are not
 performance guarantees or thresholds. Compare repeated runs on the same Node.js
 version and architecture before attributing a change to implementation work.
 
+## Release verification
+
+Run `npm run release:check` to verify that the package version is valid,
+the root package export is present and `CHANGELOG.md` contains a matching
+release section. Run `npm run release:notes` to print only that changelog
+section for GitHub release notes.
+
+The publish workflow uses the changelog notes and npm provenance. A manual
+`Release dry run` workflow validates package metadata, the changelog, the LTS
+matrix, security, API, bundle and package smoke checks without publishing.
+
 ## Security and dependency review
 
 Run `npm run security:check` to audit production dependencies and block

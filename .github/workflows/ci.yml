@@ -36,6 +36,9 @@ jobs:
       - name: Install
         run: npm ci
 
+      - name: Release readiness
+        run: npm run release:check
+
       - name: Release security audit
         run: npm run security:check
 
@@ -129,6 +132,9 @@ jobs:
       - name: Release security audit
         run: npm run security:check
 
+      - name: Release readiness
+        run: npm run release:check
+
       - name: Check package version
         id: version
         shell: bash
@@ -146,6 +152,11 @@ jobs:
             echo "Publishing ${PACKAGE_NAME}@${PACKAGE_VERSION}"
           fi
 
+      - name: Prepare changelog release notes
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          npm run release:notes > "$RUNNER_TEMP/financial-fns-release-notes.md"
+
       - name: Publish package
         if: steps.version.outputs.publish == 'true'
         run: npm publish --access public --provenance
@@ -158,5 +169,5 @@ jobs:
           gh release create "v${{ steps.version.outputs.version }}" \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
-            --generate-notes \
+            --notes-file "$RUNNER_TEMP/financial-fns-release-notes.md" \
             --title "v${{ steps.version.outputs.version }}"

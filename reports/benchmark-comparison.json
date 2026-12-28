@@ -1,0 +1,44 @@
+{
+	"schemaVersion": 1,
+	"baselineKey": "v24.22.2-darwin-x64",
+	"packageVersion": "1.0.0",
+	"tolerancePercent": 35,
+	"benchmarks": {
+		"fv": {
+			"status": "not-configured",
+			"medianMs": 4016.0369659999988
+		},
+		"pv": {
+			"status": "not-configured",
+			"medianMs": 2857.562380999996
+		},
+		"npv": {
+			"status": "not-configured",
+			"medianMs": 34.60362000000168
+		},
+		"irr": {
+			"status": "not-configured",
+			"medianMs": 4012.1056950000057
+		},
+		"decimal small add/div": {
+			"status": "not-configured",
+			"medianMs": 0.7963220000092406
+		},
+		"decimal large coefficient": {
+			"status": "not-configured",
+			"medianMs": 0.47550000000046566
+		},
+		"decimal very small": {
+			"status": "not-configured",
+			"medianMs": 0.37569000000075903
+		},
+		"decimal repeated scale growth": {
+			"status": "not-configured",
+			"medianMs": 20.29548600000271
+		},
+		"decimal transcendental": {
+			"status": "not-configured",
+			"medianMs": 868.3088819999975
+		}
+	}
+}

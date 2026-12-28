@@ -2,6 +2,7 @@ import { performance } from 'node:perf_hooks'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { arch, cpus, platform, release, type } from 'node:os'
 import { Decimal, fv, irr, npv, pv } from '../dist/index.mjs'
 
 const iterations = 1_000
@@ -10,6 +11,14 @@ const repositoryRoot = resolve(fileURLToPath(new URL('..', import.meta.url)))
 const policyPath = resolve(repositoryRoot, 'config/benchmark-policy.json')
 const policy = JSON.parse(readFileSync(policyPath, 'utf8'))
 const reportPath = resolve(repositoryRoot, 'reports/benchmark.json')
+const comparisonPath = resolve(
+	repositoryRoot,
+	'reports/benchmark-comparison.json',
+)
+const packageVersion = JSON.parse(
+	readFileSync(resolve(repositoryRoot, 'package.json'), 'utf8'),
+).version
+const cpuModel = cpus()[0]?.model ?? 'unknown'
 
 const median = values => {
 	const sorted = [...values].sort((left, right) => left - right)
@@ -77,9 +86,14 @@ const decimalBenchmarks = [
 ]
 
 const metadata = {
+	packageVersion,
+	schemaVersion: 1,
 	node: process.version,
-	platform: process.platform,
-	arch: process.arch,
+	platform: platform(),
+	arch: arch(),
+	osType: type(),
+	osRelease: release(),
+	cpuModel,
 	runs: policy.runs,
 	warmupRuns: policy.warmupRuns,
 	tolerancePercent: policy.tolerancePercent,
@@ -90,6 +104,7 @@ console.log(
 )
 
 const report = {
+	schemaVersion: 1,
 	metadata,
 	benchmarks: {},
 }
@@ -127,21 +142,53 @@ for (const [name, operation, size] of decimalBenchmarks) {
 
 const baselineKey = `${metadata.node}-${metadata.platform}-${metadata.arch}`
 const baseline = policy.baselines[baselineKey]
-if (baseline) {
-	for (const [name, measurement] of Object.entries(report.benchmarks)) {
-		const baselineMs = baseline[name]
-		if (typeof baselineMs !== 'number') continue
-		const limitMs = baselineMs * (1 + policy.tolerancePercent / 100)
-		if (measurement.medianMs > limitMs) {
-			throw new Error(
-				`${name} median ${measurement.medianMs.toFixed(2)} ms exceeds baseline ${baselineMs.toFixed(2)} ms plus ${policy.tolerancePercent}% (${limitMs.toFixed(2)} ms)`,
-			)
-		}
-		console.log(
-			`${name}: baseline ${baselineMs.toFixed(2)} ms, limit ${limitMs.toFixed(2)} ms, median ${measurement.medianMs.toFixed(2)} ms`,
-		)
-	}
+const comparison = {
+	schemaVersion: 1,
+	baselineKey,
+	packageVersion,
+	tolerancePercent: policy.tolerancePercent,
+	benchmarks: {},
 }
 
 mkdirSync(resolve(repositoryRoot, 'reports'), { recursive: true })
 writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`)
+
+const violations = []
+if (baseline) {
+	for (const [name, measurement] of Object.entries(report.benchmarks)) {
+		const baselineMs = baseline[name]
+		if (typeof baselineMs !== 'number') {
+			comparison.benchmarks[name] = {
+				status: 'not-configured',
+				medianMs: measurement.medianMs,
+			}
+			continue
+		}
+		const limitMs = baselineMs * (1 + policy.tolerancePercent / 100)
+		const passed = measurement.medianMs <= limitMs
+		comparison.benchmarks[name] = {
+			status: passed ? 'passed' : 'failed',
+			baselineMs,
+			limitMs,
+			medianMs: measurement.medianMs,
+		}
+		if (!passed) violations.push(name)
+		console.log(
+			`${name}: baseline ${baselineMs.toFixed(2)} ms, limit ${limitMs.toFixed(2)} ms, median ${measurement.medianMs.toFixed(2)} ms`,
+		)
+	}
+} else {
+	for (const [name, measurement] of Object.entries(report.benchmarks)) {
+		comparison.benchmarks[name] = {
+			status: 'not-configured',
+			medianMs: measurement.medianMs,
+		}
+	}
+	console.log(`benchmark comparison: no baseline configured for ${baselineKey}`)
+}
+
+writeFileSync(comparisonPath, `${JSON.stringify(comparison, null, 2)}\n`)
+
+if (violations.length > 0) {
+	throw new Error(`Benchmark comparison failed for: ${violations.join(', ')}`)
+}

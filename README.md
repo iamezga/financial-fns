@@ -883,8 +883,11 @@ updated baseline commit.
 Run `npm run benchmark` to build and measure representative financial and
 decimal operations. The script warms up once, repeats five times and reports
 median and individual samples with Node.js, platform and architecture metadata.
-It writes `reports/benchmark.json`; this report is observational unless an
-explicit baseline is approved for the matching Node.js/platform/architecture key.
+It writes `reports/benchmark.json` with the raw samples and
+`reports/benchmark-comparison.json` with a stable schema and pass/fail status
+for each benchmark. Both reports include schema and environment metadata.
+Raw measurements remain observational unless an explicit baseline is approved
+for the matching Node.js/platform/architecture key.
 
 Baselines live in `config/benchmark-policy.json`. A baseline update requires
 repeated representative measurements and explicit review. The default relative

@@ -42,6 +42,8 @@ npm install financial-fns
   `FinancialError.code` and `details` conventions.
 - Use the [supported conformance reference register](./docs/conformance-references.md)
   when adding independent numerical golden vectors.
+- Review [comparison scope and alternatives](./docs/comparisons.md) before
+  interpreting compatibility or feature coverage claims.
 
 ## Usage
 

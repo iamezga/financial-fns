@@ -43,3 +43,6 @@ jobs:
 
       - name: Show changelog release notes
         run: npm run release:notes
+
+      - name: Show release provenance evidence
+        run: npm run release:check

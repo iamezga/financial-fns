@@ -46,6 +46,7 @@
 		"security:review": "node scripts/security-audit.mjs --dev",
 		"release:check": "node scripts/release.mjs --check",
 		"release:notes": "node scripts/release.mjs --notes",
+		"release:verify": "node scripts/release.mjs --check --published",
 		"prepublishOnly": "npm run build"
 	},
 	"repository": {

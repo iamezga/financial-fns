@@ -919,6 +919,12 @@ The publish workflow uses the changelog notes and npm provenance. A manual
 `Release dry run` workflow validates package metadata, the changelog, the LTS
 matrix, security, API, bundle and package smoke checks without publishing.
 
+`npm run release:check` prints machine-readable package identity, root export,
+changelog and provenance configuration evidence. After a package version is
+publicly available, `npm run release:verify -- --published` reads npm registry
+metadata and verifies the package name, version, tarball integrity and npm
+provenance attestations.
+
 ## Security and dependency review
 
 Run `npm run security:check` to audit production dependencies and block

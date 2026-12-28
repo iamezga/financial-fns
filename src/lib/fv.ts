@@ -3,8 +3,9 @@ import { assertFiniteNumber } from '../core/validation'
 import { assertAnnuityArguments, DueDate } from './annuity'
 
 /**
- * Calculates the future value of a constant-rate annuity or lump-sum investment.
- * Excel: `FV`; Spanish: `VF`.
+ * Calculates the future value of a savings plan or lump-sum investment.
+ * Use negative payment values for deposits and positive values for withdrawals,
+ * while keeping the same sign convention for `presentValue`.
  * @param rate Periodic interest rate. It must be finite and greater than -1.
  * @param totalPeriods Positive integer number of payment periods.
  * @param payment Constant payment made each period.
@@ -14,9 +15,11 @@ import { assertAnnuityArguments, DueDate } from './annuity'
  * non-finite values.
  * @example
  * ```ts
- * fv(0.05, 10, -100, 1000, 0)
+ * // Twelve monthly deposits of 100 currency units at 1% per month.
+ * fv(0.01, 12, -100, 0, 0) // 1268.2503013196972
  * ```
- * @see https://support.microsoft.com/en-us/office/fv-function-2eef9f44-a084-4c61-bdd8-4fe4bb1b71b3
+ * Excel compatibility: `=FV(0.01,12,-100,0,0)` or `=VF(...)` can verify the
+ * fixture when the payment timing and sign convention match.
  */
 export const fv = (
 	rate: number,

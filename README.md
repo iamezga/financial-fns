@@ -140,13 +140,17 @@ Browser example setup:
 
 ## Functions
 
+The examples below are organized around a financial use case. Each result uses
+the documented cash-flow signs, units, periodicity and date conventions. Excel
+names are compatibility references only; they are not the source of the
+library's financial semantics.
+
 ### XIRR
 
-Calculates the internal rate of return (IRR) for a schedule of cash flows that is not necessarily periodic.
-**Excel**
-
-- =XIRR (English)
-- =TIR.NO.PER (Spanish)
+Calculates the annualized internal return for dated cash flows that do not occur
+at regular intervals. Negative values are investments or payments; positive
+values are proceeds or receipts. Dates must be ascending and correspond
+one-to-one with the cash flows.
 
 ```ts
 xirr(cashFlow, dates, guess)
@@ -155,6 +159,7 @@ xirr(cashFlow, dates, guess)
 **Example**
 
 ```ts
+// An investment with dated proceeds rather than monthly or annual periods.
 const result = xirr(
 	[-10000, 2750, 4250, 3250, 2750],
 	[
@@ -168,13 +173,14 @@ const result = xirr(
 console.log(result) // 0.3733625335188315
 ```
 
+Excel compatibility: `=XIRR(cashFlow, dates, guess)` in English and
+`=TIR.NO.PER(cashFlow, dates, guess)` in Spanish.
+
 ## IRR
 
-Calculates the internal rate of return (IRR) for a series of cash flows represented by the numbers in values.
-**Excel**:
-
-- =IRR (English)
-- =TIR (Spanish)
+Calculates the periodic internal rate of return for regular, equal intervals.
+Use this for a recurring investment or project schedule where the interval
+between every pair of cash flows is the same.
 
 ```ts
 // guess default 0,1
@@ -184,18 +190,20 @@ irr(cashFlow, guess)
 **Example**
 
 ```ts
+// Initial investment, followed by four periodic cash inflows.
 const result = irr([-10000, 2750, 4250, 3250, 2750])
 console.log(result) // 0.1154127831005586
 ```
 
+Excel compatibility: `=IRR(cashFlow, guess)` in English and `=TIR(cashFlow, guess)`
+in Spanish.
+
 ## NPV
 
-Calculates the net present value of an investment based on a discount rate and a series of cash flows.
-
-**Excel**:
-
-- =NPV (English)
-- =VNA (Spanish)
+Calculates the present value of an investment or project using a discount rate
+per period. Negative flows are outflows and positive flows are inflows. The
+default 1.x convention treats the first flow as period zero: it is not
+discounted.
 
 ```ts
 // rate default 0
@@ -205,6 +213,7 @@ npv(cashFlow, rate)
 **Example**
 
 ```ts
+// Evaluate a project with an initial outflow and equal periodic inflows.
 const result = npv(
 	[
 		-1333.11, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46, 178.46,
@@ -215,14 +224,15 @@ const result = npv(
 console.log(result) // 248.62588704065456
 ```
 
+Excel compatibility: `=NPV(rate, cashFlow)` in English and `=VNA(rate, cashFlow)`
+in Spanish. Excel's cash-flow range conventions must be read together with
+this library's explicit period-zero default.
+
 ## XNPV
 
-Calculates the net present value of an investment based on a discount rate and a series of cash flows.
-
-**Excel**:
-
-- =XNPV (English)
-- =VNA.NO.PER (Spanish)
+Calculates present value for dated cash flows that may occur at irregular
+intervals. The first dated flow is at period zero; later flows are discounted
+using elapsed days and actual/365 by default.
 
 ```ts
 // rate default 0
@@ -232,6 +242,7 @@ xnpv(cashFlow, dates, rate)
 **Example**
 
 ```ts
+// Value an investment whose proceeds arrive on specific calendar dates.
 const result = xnpv(
 	[-10000, 2750, 4250, 3250, 2750],
 	[
@@ -246,14 +257,16 @@ const result = xnpv(
 console.log(result) // 1994.5100406532633
 ```
 
+Excel compatibility: `=XNPV(rate, cashFlow, dates)` in English and
+`=VNA.NO.PER(rate, cashFlow, dates)` in Spanish. For exact policy, use the
+documented day-count and date conventions rather than assuming spreadsheet
+behavior.
+
 ## Rate
 
-Monthly rate
-
-**Excel**:
-
-- =RATE (English)
-- =TASA (Spanish)
+Calculates the periodic interest rate implied by an annuity or loan. Convert
+the returned periodic rate only when the application requires an annualized
+rate; this API does not infer whether periods are monthly or annual.
 
 ```ts
 rate(
@@ -274,6 +287,10 @@ console.log(monthlyRate) // 0.0077014724882104105
 const annualRate = rate(4 * 12, -200, 8000) * 12
 console.log(annualRate) // 0.09241766985852493
 ```
+
+Excel compatibility: `=RATE(nper, payment, pv, fv, type, guess)` in English
+and `=TASA(...)` in Spanish. The returned period is determined by the schedule;
+this example is monthly, so the annualized value is shown separately.
 
 ## Phase 4 functions
 
@@ -459,12 +476,9 @@ behavior unless a named day-count convention is supplied.
 
 ## NPER
 
-Calculate number of periods
-
-**Excel**:
-
-- =NPER (English)
-- =NPER (Spanish)
+Calculates the number of payment periods required to reach a future balance,
+given a periodic rate and constant payment. The example represents a 25,000
+currency-unit loan paid at 500 currency units per period with no interest.
 
 ```ts
 nper(rate, payment, presentValue, (futureValue = 0), (dueDateType = 0))
@@ -477,13 +491,14 @@ const result = nper(0, 500, -25000)
 console.log(result) // 50
 ```
 
+Excel compatibility: `=NPER(rate, payment, presentValue, futureValue, type)`
+in English and `=NPER(...)` in Spanish.
+
 ## FV
 
-Calculate the future value of an investment based on a constant interest rate. You can use FV with either periodic, constant payments, or a single lump sum payment.
-**Excel**:
-
-- =FV (English)
-- =VF (Spanish)
+Calculates the future value of a savings plan or lump-sum investment. Payments
+and present value use a consistent sign convention, and `dueDateType` identifies
+whether each payment occurs at the beginning or end of the period.
 
 ```ts
 fv(rate, totalPeriods, payment, (presentValue = 0), (dueDateType = 0))
@@ -492,17 +507,19 @@ fv(rate, totalPeriods, payment, (presentValue = 0), (dueDateType = 0))
 **Example**
 
 ```ts
+// Twelve monthly deposits of 1,000 currency units at 1% per month.
 const result = fv(0.12 / 12, 12, -1000)
 console.log(result) // 12682.503013196972
 ```
 
+Excel compatibility: `=FV(rate, periods, payment, presentValue, type)` in
+English and `=VF(rate, periods, payment, presentValue, type)` in Spanish.
+
 ## FV Schedule
 
-Future value (applying a series of compound interest rates)
-**Excel**:
-
-- =FVSCHEDULE (English)
-- =VF.PLAN (Spanish)
+Calculates the future value of principal after applying a sequence of
+period-specific interest rates. Use this for variable-rate projections rather
+than a constant-rate annuity.
 
 ```ts
 fvSchedule(principal, schedule)
@@ -511,17 +528,19 @@ fvSchedule(principal, schedule)
 **Example**
 
 ```ts
+// Apply 2%, 5% and 3% successively to the same principal.
 const result = fvSchedule(336, [0.02, 0.05, 0.03])
 console.log(result) // 370.65168
 ```
 
+Excel compatibility: `=FVSCHEDULE(principal, schedule)` in English and
+`=VF.PLAN(principal, schedule)` in Spanish.
+
 ## Effect
 
-Returns the effective annual interest rate, given the nominal annual interest rate and the number of compounding periods per year.
-**Excel**:
-
-- =EFFECT (English)
-- =INT.EFECTIVO (Spanish)
+Converts a nominal annual decimal rate into the effective annual rate for a
+given number of compounding periods per year. The rate is a decimal fraction,
+so `0.1` represents 10%.
 
 ```ts
 effect(rate, nPeriods)
@@ -530,9 +549,13 @@ effect(rate, nPeriods)
 **Example**
 
 ```ts
+// 10% nominal annual rate compounded monthly.
 const result = effect(0.1, 12)
 console.log(result) // 0.10471306744129724
 ```
+
+Excel compatibility: `=EFFECT(nominalRate, periodsPerYear)` in English and
+`=INT.EFECTIVO(nominalRate, periodsPerYear)` in Spanish.
 
 ## Day count by date
 

@@ -14,13 +14,9 @@ export interface NpvOptions {
 /**
  * ### Net Present Value (NPV)
  *
- * **Excel**:
- * - =NPV (English)
- * - =VNA (Spanish)
- *
- * Calculates the net present value of an investment by using a discount rate
- * and a series of future payments (negative values) and income (positive values).
- * - Reference: [Microsoft Support - NPV Function](https://support.microsoft.com/en-us/office/npv-function-8672cb67-2576-4d07-b67b-ac28acf2a568)
+ * Calculates the net present value of an investment or project. Negative cash
+ * flows represent payments or investment outlays; positive cash flows represent
+ * proceeds or income. The rate is a decimal fraction for each payment period.
  *
  * The first cash flow is treated as an initial, undiscounted value. Subsequent
  * cash flows are discounted by their period index.
@@ -35,11 +31,13 @@ export interface NpvOptions {
  *
  * @example
  * ```ts
- *
- * const cashflow = [ -112, 44.05, 41.81, 39.57 ]
- * const NPV_FinancialFns = npv(cashflow, 0) // 13.43
- * const NPV_Excel = 13.43 // =NPV(0;range)
+ * // Initial project outlay of 112 currency units and later operating proceeds.
+ * const cashFlows = [-112, 44.05, 41.81, 39.57]
+ * npv(cashFlows, 0) // 13.43
  * ```
+ * Excel compatibility: `=NPV(0, range)` in English or `=VNA(0, range)` in
+ * Spanish can be used to verify a suitable fixture. The first flow is not
+ * discounted by this library's 1.x period-zero convention.
  */
 export const npvStrict = (
 	cashFlow: CashFlow,

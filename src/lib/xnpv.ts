@@ -11,13 +11,9 @@ import { DayCountOptions, dayCountFractionStrict } from './dayCountConvention'
 /**
  * ### Net Present Value (NPV) Schedule for a schedule of cash flows
  *
- * **Excel**:
- * - =XNPV (English)
- * - =VNA.NO.PER (Spanish)
- *
- * Returns the net present value for a schedule of cash flows that is not necessarily periodic.
- * To calculate the net present value for a series of cash flows that is periodic, use the NPV function.
- * - Reference: [Microsoft Support - NPV Function](https://support.microsoft.com/en-us/office/npv-function-8672cb67-2576-4d07-b67b-ac28acf2a568)
+ * Calculates net present value for dated cash flows that may occur at irregular
+ * intervals. Negative values represent investment outlays or payments; positive
+ * values represent proceeds or receipts.
  *
  *
  * The first cash flow is undiscounted and is associated with `dates[0]`. All
@@ -31,12 +27,19 @@ import { DayCountOptions, dayCountFractionStrict } from './dayCountConvention'
  *
  * @example
  * ```ts
- *
- * const cashflow = [ -112, 44.05, 41.81, 39.57 ]
- * const dates = [ new Date('2008-01-01'), new Date('2008-03-01'), new Date('2008-10-30'), new Date('2009-02-15') ]
- * const NPV_FinancialFns = xnpv(cashFlow, dates) // 5.537900675836245
- * const NPV_Excel = 5.53790067583623 // =NPV(0,1;cashFlow;dates)
+ * // Dated project proceeds for an initial investment.
+ * const cashFlows = [-112, 44.05, 41.81, 39.57]
+ * const dates = [
+ *   new Date('2008-01-01'),
+ *   new Date('2008-03-01'),
+ *   new Date('2008-10-30'),
+ *   new Date('2009-02-15'),
+ * ]
+ * xnpv(cashFlows, dates, 0) // 5.537900675836245
  * ```
+ * Excel compatibility: `=XNPV(rate, cashFlows, dates)` in English or
+ * `=VNA.NO.PER(rate, cashFlows, dates)` in Spanish can verify an explicitly
+ * configured fixture.
  */
 export const xnpvStrict = (
 	cashFlow: CashFlow,

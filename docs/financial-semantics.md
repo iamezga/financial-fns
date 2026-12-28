@@ -5,6 +5,19 @@ values are the compatibility input and return type of the existing 1.x API,
 but they are not sufficient by themselves to describe monetary scale, rate
 units, dates or cash-flow timing.
 
+## Public examples
+
+Examples in this documentation describe a financial use case before showing
+compatibility with another system. A valid example identifies the amount unit,
+cash-flow signs, period or date basis, day-count convention, rounding behavior
+and expected edge domains.
+
+Spreadsheet functions are useful for migration and independent conformance
+checks, but they are compatibility references rather than the financial
+definition of the library API. Product-specific formula names, locale settings,
+date systems or implicit conventions must not be presented as universal
+financial semantics.
+
 ## Money
 
 Money should carry a currency, decimal scale or unit decision outside the

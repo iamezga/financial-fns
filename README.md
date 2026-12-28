@@ -40,6 +40,8 @@ npm install financial-fns
 - Review [API stability](./docs/api-stability.md) and [Deprecation policy](./docs/deprecation-policy.md).
 - Review [strict error handling](./docs/error-handling.md) for public
   `FinancialError.code` and `details` conventions.
+- Use the [supported conformance reference register](./docs/conformance-references.md)
+  when adding independent numerical golden vectors.
 
 ## Usage
 

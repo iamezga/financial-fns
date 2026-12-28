@@ -45,6 +45,9 @@ Choose the category that best describes the focused change:
 Numerical contributions should document the formula and assumptions rather
 than relying on private or business-specific conventions. Pull requests should
 include independent golden fixtures where the behavior is numerical.
+Use the [supported conformance reference register](docs/conformance-references.md)
+to identify an independently maintained source and record its edition or stable
+identifier, supported scope and reuse limitations.
 
 ## Validation
 
